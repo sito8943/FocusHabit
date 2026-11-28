@@ -2,6 +2,12 @@ package dev.sito8943.focushabit.core.di
 
 import android.content.Context
 import dev.sito8943.focushabit.BuildConfig
+import dev.sito8943.focushabit.core.auth.AndroidKeystoreSessionStore
+import dev.sito8943.focushabit.core.auth.SessionRepository
+import dev.sito8943.focushabit.core.auth.SessionStore
+import dev.sito8943.focushabit.core.network.RestClient
+import dev.sito8943.focushabit.feature.auth.AuthViewModel
+import dev.sito8943.focushabit.feature.auth.data.AuthApi
 import dev.sito8943.focushabit.core.data.FocusHabitDatabase
 import dev.sito8943.focushabit.core.data.HabitRepository
 import dev.sito8943.focushabit.core.network.SupabaseRest
@@ -51,8 +57,26 @@ class AppContainer(context: Context) {
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val json = Json {
-        // PostgREST adds embedded resources (`habits`) and new columns over time.
+        // A new backend field must not break a version that does not know it.
         ignoreUnknownKeys = true
+        explicitNulls = false
+    }
+
+    private val sessionStore: SessionStore by lazy { AndroidKeystoreSessionStore(appContext, json) }
+
+    /**
+     * Two clients, one session: sito-auth and the habits API are different
+     * hosts, but both read the token and refresh through `SessionRepository`.
+     * The client <-> session cycle is broken with thunks, like SitoNotas.
+     */
+    private val authClient: RestClient by lazy {
+        RestClient(baseUrl = BuildConfig.AUTH_BASE_URL, json = json, tokens = { sessionRepository })
+    }
+
+    val authApi: AuthApi by lazy { AuthApi(authClient) }
+
+    val sessionRepository: SessionRepository by lazy {
+        SessionRepository(store = sessionStore, api = { authApi }, scope = applicationScope)
     }
 
     private val database: FocusHabitDatabase by lazy { FocusHabitDatabase.build(appContext) }
@@ -79,6 +103,8 @@ class AppContainer(context: Context) {
             scope = applicationScope,
         )
     }
+
+    fun createAuthViewModel() = AuthViewModel(authApi, sessionRepository)
 
     fun createTodayViewModel() = TodayViewModel(repository, codeStore, dates, settings, listOptions)
 

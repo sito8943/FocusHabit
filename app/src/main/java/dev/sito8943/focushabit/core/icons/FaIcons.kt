@@ -127,6 +127,12 @@ object Fa {
     const val BackToToday = "rotate-left"
     const val Filter = "sliders"
     const val Tag = "tag"
+    const val User = "circle-user"
+    const val SignOut = "arrow-right-from-bracket"
+    const val Lock = "lock"
+    const val Eye = "eye"
+    const val EyeSlash = "eye-slash"
+    const val Cloud = "cloud"
 }
 
 /**

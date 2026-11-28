@@ -46,7 +46,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.sito8943.focushabit.R
 import dev.sito8943.focushabit.core.icons.Fa
 import dev.sito8943.focushabit.core.icons.FaIcon
+import dev.sito8943.focushabit.core.auth.SessionState
 import dev.sito8943.focushabit.core.di.AppContainer
+import dev.sito8943.focushabit.feature.auth.ui.AuthScreen
 import dev.sito8943.focushabit.core.sync.SyncStatus
 import dev.sito8943.focushabit.feature.calendar.CalendarScreen
 import dev.sito8943.focushabit.feature.categories.CategoriesScreen
@@ -64,6 +66,17 @@ private enum class Tab { Today, Calendar }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(container: AppContainer) {
+    val session = container.sessionRepository
+    /**
+     * Sign-in screen: first launch until answered (signed in or "continue
+     * without account"), like SitoNotas, or opened from Settings. The session
+     * is restored synchronously in `FocusHabitApp`, so this is known now.
+     */
+    var showAuth by rememberSaveable {
+        mutableStateOf(session.state.value !is SessionState.Authenticated && !session.loginAnswered())
+    }
+    /** Opened from Settings: back closes it. On first launch back leaves the app. */
+    var authFromSettings by rememberSaveable { mutableStateOf(false) }
     var tab by rememberSaveable { mutableStateOf(Tab.Today) }
     var showRecovery by rememberSaveable { mutableStateOf(false) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
@@ -99,6 +112,18 @@ fun MainScreen(container: AppContainer) {
     }
 
     BackHandler(enabled = tab != Tab.Today) { tab = Tab.Today }
+
+    if (showAuth) {
+        AuthRoute(
+            container,
+            closable = authFromSettings,
+            onClose = {
+                showAuth = false
+                authFromSettings = false
+            },
+        )
+        return
+    }
 
     if (showCategories) {
         CategoriesRoute(
@@ -257,6 +282,34 @@ private fun SettingsRoute(
             onCategories = onCategories,
             onBack = onClose,
             modifier = Modifier.safeDrawingPadding(),
+        )
+    }
+}
+
+@Composable
+private fun AuthRoute(container: AppContainer, closable: Boolean, onClose: () -> Unit) {
+    val vm = viewModel { container.createAuthViewModel() }
+    val state by vm.state.collectAsStateWithLifecycle()
+    val session by container.sessionRepository.state.collectAsStateWithLifecycle()
+    // Closes when the session becomes authenticated: the repository is the only source of truth.
+    LaunchedEffect(session) {
+        if (session is SessionState.Authenticated) onClose()
+    }
+    BackHandler(enabled = closable, onBack = onClose)
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        AuthScreen(
+            state = state,
+            onEmailChange = vm::onEmailChange,
+            onPasswordChange = vm::onPasswordChange,
+            onConfirmPasswordChange = vm::onConfirmPasswordChange,
+            onSubmit = vm::submit,
+            onForgotPassword = vm::forgotPassword,
+            onToggleMode = vm::toggleMode,
+            onContinueWithoutAccount = {
+                vm.continueAsGuest()
+                onClose()
+            },
+            modifier = Modifier.safeDrawingPadding().imePadding(),
         )
     }
 }
