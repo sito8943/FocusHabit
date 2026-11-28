@@ -19,12 +19,6 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 
-/** The request never got an answer: no network, timeout, DNS. Retried later on its own. */
-class NetworkException(message: String, cause: Throwable? = null) : IOException(message, cause)
-
-/** The server answered with an error. [message] is PostgREST's own when it sent one. */
-class ApiException(val status: Int, message: String) : Exception(message)
-
 /** The build has no Supabase URL/key (see `local.properties`). */
 class NotConfiguredException : Exception("Supabase is not configured")
 
@@ -83,7 +77,7 @@ class SupabaseRest(
         }
         response.use {
             val text = it.body.string()
-            if (!it.isSuccessful) throw ApiException(it.code, errorMessage(it.code, text))
+            if (!it.isSuccessful) throw ApiException(status = it.code, body = text, message = errorMessage(it.code, text))
             text
         }
     }

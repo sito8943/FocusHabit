@@ -35,6 +35,17 @@ val keystoreProperties = loadProperties("keystore.properties")
 
 fun String.asBuildConfigString() = "\"" + replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
+/**
+ * Habits API (`servers/habits`) and sito-auth are two hosts (docs/sync-api.md).
+ * Overridable per build type in local.properties; 10.0.2.2 is the development
+ * machine as seen from the Android emulator.
+ */
+fun endpoint(key: String, default: String) = localProperties.getProperty(key, default).asBuildConfigString()
+val releaseApiUrl = endpoint("focushabit.release.apiUrl", "https://api.habits.sito8943.com")
+val releaseAuthUrl = endpoint("focushabit.release.authUrl", "https://api.auth.sito8943.com")
+val debugApiUrl = endpoint("focushabit.debug.apiUrl", "http://10.0.2.2:8084")
+val debugAuthUrl = endpoint("focushabit.debug.authUrl", "http://10.0.2.2:8081")
+
 android {
     namespace = "dev.sito8943.focushabit"
     compileSdk = 37
@@ -73,6 +84,8 @@ android {
         debug {
             // Lives next to the release install instead of replacing it.
             applicationIdSuffix = ".debug"
+            buildConfigField("String", "API_BASE_URL", debugApiUrl)
+            buildConfigField("String", "AUTH_BASE_URL", debugAuthUrl)
         }
         release {
             signingConfig = signingConfigs.findByName("release")
@@ -82,6 +95,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            buildConfigField("String", "API_BASE_URL", releaseApiUrl)
+            buildConfigField("String", "AUTH_BASE_URL", releaseAuthUrl)
         }
     }
 
@@ -107,6 +122,20 @@ android {
                 "DebugProbesKt.bin",
                 "kotlin-tooling-metadata.json",
             )
+        }
+    }
+
+    testOptions {
+        unitTests {
+            // Robolectric needs the resources to build a Context.
+            isIncludeAndroidResources = true
+        }
+    }
+
+    sourceSets {
+        // MigrationTestHelper reads the exported schemas from the variant assets.
+        getByName("debug") {
+            assets.srcDir("$projectDir/schemas")
         }
     }
 
@@ -142,6 +171,9 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.room.testing)
 }
 
 /**

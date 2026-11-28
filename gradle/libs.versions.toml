@@ -10,6 +10,10 @@ ksp = "2.3.11"
 room = "2.8.4"
 serialization = "1.11.0"
 junit = "4.13.2"
+# Test. Room's MigrationTestHelper and the sync tests need a Context: they run
+# under Robolectric in `test/` so `./gradlew :app:testDebugUnitTest` needs no emulator.
+robolectric = "4.16.1"
+androidxTest = "1.7.0"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
@@ -27,6 +31,9 @@ androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref =
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 junit = { module = "junit:junit", version.ref = "junit" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+androidx-test-core = { module = "androidx.test:core", version.ref = "androidxTest" }
+androidx-room-testing = { module = "androidx.room:room-testing", version.ref = "room" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
