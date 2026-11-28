@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -28,8 +31,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.sito8943.focushabit.R
-import dev.sito8943.focushabit.core.icons.Fa
-import dev.sito8943.focushabit.core.icons.FaIcon
 import dev.sito8943.focushabit.feature.auth.AuthMode
 import dev.sito8943.focushabit.feature.auth.AuthUiState
 import dev.sito8943.focushabit.ui.patterns.AccountField
@@ -65,7 +66,12 @@ fun AuthScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            FaIcon(Fa.Today, null, Modifier.size(56.dp), tint = MaterialTheme.colorScheme.tertiary)
+            Image(
+                painter = painterResource(R.drawable.logo_glyph),
+                contentDescription = null,
+                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.tertiary),
+                modifier = Modifier.size(64.dp),
+            )
             Spacer(Modifier.height(12.dp))
             TitleText(stringResource(R.string.app_name), fontSize = 40.sp, color = MaterialTheme.colorScheme.tertiary)
         }
