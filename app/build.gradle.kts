@@ -43,8 +43,8 @@ android {
         applicationId = "com.sito8943.focushabit"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.3.0"
+        versionCode = 6
+        versionName = "0.4.0"
     }
 
     signingConfigs {
@@ -129,6 +129,11 @@ ksp {
 }
 
 dependencies {
+    implementation(libs.sitokit.network)
+    implementation(libs.sitokit.auth)
+    implementation(libs.sitokit.sync.core)
+    implementation(libs.sitokit.ui)
+
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
@@ -144,7 +149,6 @@ dependencies {
     ksp(libs.androidx.room.compiler)
 
     implementation(libs.kotlinx.serialization.json)
-    implementation(libs.okhttp)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 

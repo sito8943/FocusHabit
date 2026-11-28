@@ -1,12 +1,12 @@
 package dev.sito8943.focushabit.core.sync
 
-import dev.sito8943.focushabit.core.auth.AuthSession
-import dev.sito8943.focushabit.core.auth.SessionState
 import dev.sito8943.focushabit.core.data.FocusHabitDatabase
 import dev.sito8943.focushabit.core.data.HabitRepository
-import dev.sito8943.focushabit.core.data.VersionClock
 import dev.sito8943.focushabit.core.model.Habit
-import dev.sito8943.focushabit.core.network.NetworkException
+import dev.sito8943.kit.network.NetworkException
+import dev.sito8943.kit.sync.SyncCoordinator
+import dev.sito8943.kit.sync.SyncStatus
+import dev.sito8943.kit.sync.VersionClock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -31,7 +31,7 @@ class SyncCoordinatorTest {
     private lateinit var repository: HabitRepository
     private lateinit var server: FakeHabitsServer
     private lateinit var scope: CoroutineScope
-    private val session = MutableStateFlow<SessionState>(SessionState.Guest)
+    private val userId = MutableStateFlow<Long?>(null)
 
     @Before
     fun setUp() {
@@ -47,14 +47,16 @@ class SyncCoordinatorTest {
         database.close()
     }
 
-    private fun coordinator(): SyncCoordinator {
+    /** SitoKit's coordinator wired like AppContainer, against Room and a fake server. */
+    private fun coordinator(): SyncCoordinator<SyncResult> {
         val state = InMemorySyncStateStore()
+        val engine = SyncEngine(SyncPush(database, server), SyncPull(database, server, state), state)
         return SyncCoordinator(
-            engine = SyncEngine(SyncPush(database, server), SyncPull(database, server, state), state),
-            pendingStats = database.sync().observePendingStats(),
-            sessionState = session,
+            sync = engine::sync,
+            pendingChanges = database.pendingChanges(),
+            userId = userId,
             scope = scope,
-            accountGuard = AccountGuard(database, state),
+            accountGuard = habitsAccountGuard(database, state),
             debounceMillis = 50,
         ).also { it.start() }
     }
@@ -64,7 +66,7 @@ class SyncCoordinatorTest {
     }
 
     private fun signIn() {
-        session.value = SessionState.Authenticated(AuthSession(1, "ana", "ana@example.com", "token"))
+        userId.value = 1L
     }
 
     private suspend fun habit(name: String) = repository.saveHabit(null, Habit(id = 0, name = name, color = "#3B82F6"))

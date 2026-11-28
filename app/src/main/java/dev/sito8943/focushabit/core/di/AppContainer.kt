@@ -2,19 +2,21 @@ package dev.sito8943.focushabit.core.di
 
 import android.content.Context
 import dev.sito8943.focushabit.BuildConfig
-import dev.sito8943.focushabit.core.auth.AndroidKeystoreSessionStore
-import dev.sito8943.focushabit.core.auth.SessionRepository
-import dev.sito8943.focushabit.core.auth.SessionStore
-import dev.sito8943.focushabit.core.network.RestClient
-import dev.sito8943.focushabit.feature.auth.AuthViewModel
-import dev.sito8943.focushabit.feature.auth.data.AuthApi
+import dev.sito8943.kit.auth.AndroidKeystoreSessionStore
+import dev.sito8943.kit.auth.SessionRepository
+import dev.sito8943.kit.auth.SessionStore
+import dev.sito8943.kit.network.RestClient
+import dev.sito8943.kit.auth.AuthViewModel
+import dev.sito8943.kit.auth.AuthApi
 import dev.sito8943.focushabit.core.data.FocusHabitDatabase
 import dev.sito8943.focushabit.core.data.HabitRepository
-import dev.sito8943.focushabit.core.data.VersionClock
+import dev.sito8943.kit.sync.VersionClock
 import dev.sito8943.focushabit.core.settings.SyncPreferences
-import dev.sito8943.focushabit.core.sync.AccountGuard
+import dev.sito8943.focushabit.core.sync.SyncResult
+import dev.sito8943.focushabit.core.sync.habitsAccountGuard
+import dev.sito8943.focushabit.core.sync.pendingChanges
 import dev.sito8943.focushabit.core.sync.HabitsApi
-import dev.sito8943.focushabit.core.sync.SyncCoordinator
+import dev.sito8943.kit.sync.SyncCoordinator
 import dev.sito8943.focushabit.core.sync.SyncEngine
 import dev.sito8943.focushabit.core.sync.SyncPull
 import dev.sito8943.focushabit.core.sync.SyncPush
@@ -65,12 +67,23 @@ class AppContainer(context: Context) {
         explicitNulls = false
     }
 
-    private val sessionStore: SessionStore by lazy { AndroidKeystoreSessionStore(appContext, json) }
+    /**
+     * The names this app always used: another file or alias reads as "no
+     * session" and would sign every user out on update.
+     */
+    private val sessionStore: SessionStore by lazy {
+        AndroidKeystoreSessionStore(
+            context = appContext,
+            json = json,
+            preferencesName = "focushabit.encrypted_session",
+            keyAlias = "focushabit.session",
+        )
+    }
 
     /**
      * Two clients, one session: sito-auth and the habits API are different
      * hosts, but both read the token and refresh through `SessionRepository`.
-     * The client <-> session cycle is broken with thunks, like SitoNotas.
+     * The client <-> session cycle is broken with thunks (SitoKit).
      */
     private val authClient: RestClient by lazy {
         RestClient(baseUrl = BuildConfig.AUTH_BASE_URL, json = json, tokens = { sessionRepository })
@@ -80,7 +93,10 @@ class AppContainer(context: Context) {
         RestClient(baseUrl = BuildConfig.API_BASE_URL, json = json, tokens = { sessionRepository })
     }
 
-    val authApi: AuthApi by lazy { AuthApi(authClient) }
+    /** Reset links are completed by the notes web app: same account, and the flow exists there. */
+    val authApi: AuthApi by lazy {
+        AuthApi(authClient, passwordResetRedirectTo = "https://notas.sito8943.com/auth/update-password")
+    }
 
     val sessionRepository: SessionRepository by lazy {
         SessionRepository(store = sessionStore, api = { authApi }, scope = applicationScope)
@@ -99,17 +115,22 @@ class AppContainer(context: Context) {
 
     private val habitsApi by lazy { HabitsApi(habitsClient) }
 
-    val syncCoordinator: SyncCoordinator by lazy {
+    private val syncEngine by lazy {
+        SyncEngine(
+            push = SyncPush(database, habitsApi),
+            pull = SyncPull(database, habitsApi, syncPreferences),
+            state = syncPreferences,
+        )
+    }
+
+    /** SitoKit decides when to sync; [syncEngine] how. */
+    val syncCoordinator: SyncCoordinator<SyncResult> by lazy {
         SyncCoordinator(
-            engine = SyncEngine(
-                push = SyncPush(database, habitsApi),
-                pull = SyncPull(database, habitsApi, syncPreferences),
-                state = syncPreferences,
-            ),
-            pendingStats = database.sync().observePendingStats(),
-            sessionState = sessionRepository.state,
+            sync = syncEngine::sync,
+            pendingChanges = database.pendingChanges(),
+            userId = sessionRepository.userId,
             scope = applicationScope,
-            accountGuard = AccountGuard(database, syncPreferences),
+            accountGuard = habitsAccountGuard(database, syncPreferences),
         )
     }
 
@@ -118,7 +139,7 @@ class AppContainer(context: Context) {
     fun createSettingsViewModel() = SettingsViewModel(
         session = sessionRepository,
         syncCoordinator = syncCoordinator,
-        pendingStats = database.sync().observePendingStats(),
+        pendingChanges = database.pendingChanges(),
         lastSyncAt = syncPreferences.lastSyncAt,
         authApi = authApi,
     )

@@ -3,7 +3,7 @@ package dev.sito8943.focushabit.core.sync
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import dev.sito8943.focushabit.core.data.FocusHabitDatabase
-import dev.sito8943.focushabit.core.network.ApiException
+import dev.sito8943.kit.network.ApiException
 import java.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 

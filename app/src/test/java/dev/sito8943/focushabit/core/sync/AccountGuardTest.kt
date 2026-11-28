@@ -2,8 +2,9 @@ package dev.sito8943.focushabit.core.sync
 
 import dev.sito8943.focushabit.core.data.FocusHabitDatabase
 import dev.sito8943.focushabit.core.data.HabitRepository
-import dev.sito8943.focushabit.core.data.VersionClock
 import dev.sito8943.focushabit.core.model.Habit
+import dev.sito8943.kit.sync.AccountGuard
+import dev.sito8943.kit.sync.VersionClock
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -29,7 +30,7 @@ class AccountGuardTest {
         repository = HabitRepository(database, VersionClock())
         server = FakeHabitsServer()
         state = InMemorySyncStateStore()
-        guard = AccountGuard(database, state)
+        guard = habitsAccountGuard(database, state)
         engine = SyncEngine(SyncPush(database, server), SyncPull(database, server, state), state)
     }
 

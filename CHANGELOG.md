@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0
+
+- `e7ba4c8` build: include SitoKit as a composite build
+- `db4b4a1` refactor(network): use SitoKit's RestClient and API errors
+- `852ed17` refactor(auth): use SitoKit's session, AuthApi, AuthViewModel and AuthScreen
+- `fe1a256` refactor(sync): use SitoKit's SyncCoordinator, AccountGuard and VersionClock
+- `4aa965e` refactor(settings): SitoKit cells for account, sync, security and preferences
+- `74e474d` build: drop the direct OkHttp dependency
+- `e668903` docs: SitoKit in the architecture table
+
 ## 0.3.0
 
 - `f68e86f` docs: sync API contract

@@ -37,6 +37,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,10 +47,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.sito8943.focushabit.R
 import dev.sito8943.focushabit.core.icons.Fa
 import dev.sito8943.focushabit.core.icons.FaIcon
-import dev.sito8943.focushabit.core.auth.SessionState
+import dev.sito8943.kit.auth.SessionState
 import dev.sito8943.focushabit.core.di.AppContainer
-import dev.sito8943.focushabit.core.sync.SyncStatus
-import dev.sito8943.focushabit.feature.auth.ui.AuthScreen
+import dev.sito8943.kit.sync.SyncStatus
+import dev.sito8943.kit.ui.auth.AuthScreen
 import dev.sito8943.focushabit.feature.calendar.CalendarScreen
 import dev.sito8943.focushabit.feature.categories.CategoriesScreen
 import dev.sito8943.focushabit.feature.form.HabitFormScreen
@@ -57,6 +58,7 @@ import dev.sito8943.focushabit.feature.settings.SettingsScreen
 import androidx.activity.compose.LocalActivity
 import dev.sito8943.focushabit.feature.habit.HabitDetailScreen
 import dev.sito8943.focushabit.feature.today.TodayScreen
+import dev.sito8943.focushabit.ui.patterns.FocusCard
 import dev.sito8943.focushabit.ui.patterns.TitleText
 
 private enum class Tab { Today, Calendar }
@@ -317,6 +319,12 @@ private fun AuthRoute(container: AppContainer, closable: Boolean, onClose: () ->
                 vm.continueAsGuest()
                 onClose()
             },
+            logo = painterResource(R.drawable.logo_glyph),
+            logoTint = MaterialTheme.colorScheme.tertiary,
+            brandName = {
+                TitleText(stringResource(R.string.app_name), fontSize = 40.sp, color = MaterialTheme.colorScheme.tertiary)
+            },
+            formContainer = { content -> FocusCard(Modifier.fillMaxWidth(), content = content) },
             modifier = Modifier.safeDrawingPadding().imePadding(),
         )
     }

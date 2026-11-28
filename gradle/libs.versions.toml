@@ -5,7 +5,6 @@ kotlin = "2.3.21"
 composeBom = "2026.06.00"
 activityCompose = "1.13.0"
 lifecycle = "2.10.0"
-okhttp = "5.4.0"
 ksp = "2.3.11"
 room = "2.8.4"
 serialization = "1.11.0"
@@ -14,6 +13,8 @@ junit = "4.13.2"
 # under Robolectric in `test/` so `./gradlew :app:testDebugUnitTest` needs no emulator.
 robolectric = "4.16.1"
 androidxTest = "1.7.0"
+# ../SitoKit, included as a composite build (settings.gradle.kts). Informative: substitution ignores it.
+sitokit = "0.1.0"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
@@ -29,11 +30,14 @@ androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "
 androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
-okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 junit = { module = "junit:junit", version.ref = "junit" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 androidx-test-core = { module = "androidx.test:core", version.ref = "androidxTest" }
 androidx-room-testing = { module = "androidx.room:room-testing", version.ref = "room" }
+sitokit-network = { module = "dev.sito8943.kit:network", version.ref = "sitokit" }
+sitokit-auth = { module = "dev.sito8943.kit:auth", version.ref = "sitokit" }
+sitokit-sync-core = { module = "dev.sito8943.kit:sync-core", version.ref = "sitokit" }
+sitokit-ui = { module = "dev.sito8943.kit:ui", version.ref = "sitokit" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

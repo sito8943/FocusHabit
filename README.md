@@ -49,18 +49,21 @@ Local, never committed:
 
 ## Architecture
 
-Single `:app` module, same conventions as SitoWallet (`../SitoWallet/ARCHITECTURE_RULES.md`):
+Single `:app` module, same conventions as SitoWallet (`../SitoWallet/ARCHITECTURE_RULES.md`).
+Network client, sito-auth session, sign-in screen, sync coordinator and the settings cells come
+from **SitoKit** (`../SitoKit`, included as a composite build in `settings.gradle.kts`; clone it next
+to this repo). Change the kit and bump every app together (`../SitoKit/README.md`).
 
 | Package | Role |
 |---|---|
 | `core/model` | Habit, frequency, `HabitSchedule` (due days, streaks, goals) |
 | `core/data` | Room (local source of truth, migrations), `HabitRepository` |
-| `core/network`, `core/auth` | JSON client with silent refresh, sito-auth session (Keystore-encrypted) |
-| `core/sync` | Pull/push engine, auto-sync coordinator, account switch guard |
+| SitoKit `network`, `auth` | JSON client with silent refresh, sito-auth session (Keystore-encrypted, prefs `focushabit.encrypted_session`) |
+| `core/sync` | Pull/push engine and the Room side of the account switch (`HabitsAccountData`); SitoKit `sync-core` decides when to sync |
 | `core/icons` | Font Awesome 7 Free solid font + catalog (`tools/fontawesome`) |
 | `core/settings` | App settings, sync cursors |
 | `core/di` | `AppContainer`, the only construction root (no Hilt) |
-| `feature/*` | Auth, today, calendar, habit detail, habit form, categories, settings |
+| `feature/*` | Today, calendar, habit detail, habit form, categories, settings (auth screen: SitoKit `ui`) |
 | `ui/patterns`, `ui/theme` | Reusable UI, brand colours, Bebas Neue + Roboto |
 
 ## Differences from the web (on purpose)

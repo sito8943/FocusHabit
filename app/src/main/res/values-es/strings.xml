@@ -179,80 +179,19 @@
     <string name="settings_week_start">La semana empieza en</string>
     <string name="settings_sunday">Domingo</string>
     <string name="settings_monday">Lunes</string>
+    <string name="settings_preferences">Preferencias</string>
     <string name="settings_data">Datos</string>
     <string name="settings_about">Acerca de</string>
     <string name="settings_version">Focus Habit %1$s</string>
     <string name="settings_fonts_credit">Fuentes: Bebas Neue y Roboto (SIL OFL)</string>
 
-    <!-- Cuenta (sito-auth) -->
-    <string name="auth_sign_in_title">Inicia sesión</string>
-    <string name="auth_sign_in_subtitle">Con tu cuenta de Sito para sincronizar tus hábitos</string>
-    <string name="auth_sign_up_title">Crear cuenta</string>
-    <string name="auth_sign_up_subtitle">Una cuenta de Sito para Focus Habit, Sito Notas y Sito Wallet</string>
-    <string name="auth_email">Correo</string>
-    <string name="auth_password">Contraseña</string>
-    <string name="auth_confirm_password">Repite la contraseña</string>
-    <string name="auth_show_password">Mostrar contraseña</string>
-    <string name="auth_hide_password">Ocultar contraseña</string>
-    <string name="auth_sign_in">Entrar</string>
-    <string name="auth_sign_up">Crear cuenta</string>
-    <string name="auth_to_sign_up">¿No tienes cuenta? Créala</string>
-    <string name="auth_to_sign_in">¿Ya tienes cuenta? Entra</string>
-    <string name="auth_forgot_password">Olvidé mi contraseña</string>
-    <string name="auth_continue_without_account">Seguir sin cuenta</string>
-    <string name="auth_local_first_hint">Sin cuenta, tus hábitos se quedan solo en este teléfono.</string>
-    <string name="auth_reset_sent">Si la cuenta existe, te enviamos un correo para cambiar la contraseña.</string>
-    <string name="auth_error_email_invalid">Escribe un correo válido</string>
-    <string name="auth_error_password_required">Escribe tu contraseña</string>
-    <string name="auth_error_password_too_short">Al menos 6 caracteres</string>
-    <string name="auth_error_passwords_differ">Las contraseñas no coinciden</string>
-    <string name="auth_error_invalid_credentials">Correo o contraseña incorrectos</string>
-    <string name="auth_error_account_not_found">No hay ninguna cuenta con ese correo</string>
-    <string name="auth_error_invalid_input">El servidor rechazó esos datos</string>
-    <string name="auth_error_network">No se pudo conectar con el servidor. Revisa la conexión.</string>
-    <string name="auth_error_email_taken">Ya hay una cuenta con ese correo</string>
-    <string name="auth_error_sign_up_disabled">Ahora mismo no se pueden crear cuentas</string>
-    <string name="auth_error_too_many">Demasiados intentos. Espera un momento y vuelve a probar.</string>
-    <string name="auth_error_unknown">Algo salió mal. Inténtalo de nuevo.</string>
+    <!-- Cuenta (sito-auth): pantalla de SitoKit, texto para hábitos (sobrescribe kit_*) -->
+    <string name="kit_auth_sign_in_subtitle">Con tu cuenta de Sito para sincronizar tus hábitos</string>
+    <string name="kit_auth_sign_up_subtitle">Una cuenta de Sito para Focus Habit, Sito Notas y Sito Wallet</string>
+    <string name="kit_auth_local_first_hint">Sin cuenta, tus hábitos se quedan solo en este teléfono.</string>
 
-    <!-- Sincronización -->
-    <string name="account_switch_title">Cambios de otra cuenta</string>
-    <plurals name="account_switch_message">
-        <item quantity="one">Hay %d cambio sin subir de la cuenta anterior. ¿Lo subes a esta cuenta o lo descartas?</item>
-        <item quantity="many">Hay %d cambios sin subir de la cuenta anterior. ¿Los subes a esta cuenta o los descartas?</item>
-        <item quantity="other">Hay %d cambios sin subir de la cuenta anterior. ¿Los subes a esta cuenta o los descartas?</item>
-    </plurals>
-    <string name="account_switch_upload">Subir a esta cuenta</string>
-    <string name="account_switch_discard">Descartar</string>
-
-    <!-- Ajustes: cuenta, sincronización, seguridad -->
-    <string name="settings_account">Cuenta</string>
-    <string name="settings_no_account">Sin cuenta: tus hábitos se guardan solo en este teléfono. Entra para sincronizarlos y tener una copia.</string>
-    <string name="settings_signed_in_as">Sesión iniciada como %1$s</string>
-    <string name="settings_sign_out">Cerrar sesión</string>
-    <string name="settings_sign_out_message">Tus hábitos se quedan en este teléfono.</string>
-    <string name="settings_sign_out_pending">Hay cambios sin sincronizar. Se quedan en este teléfono y se subirán cuando vuelvas a entrar.</string>
-    <string name="settings_sync">Sincronización</string>
-    <string name="settings_sync_idle">Aún no se ha sincronizado en esta sesión.</string>
-    <string name="settings_sync_running">Sincronizando…</string>
-    <string name="settings_sync_ok">Todo sincronizado.</string>
-    <string name="settings_sync_offline">Sin conexión. Se sincronizará cuando haya red.</string>
-    <string name="settings_sync_failed">No se pudo sincronizar: %1$s</string>
-    <string name="settings_sync_last">Última sincronización: %1$s</string>
-    <string name="settings_sync_nothing_pending">Nada pendiente de subir.</string>
-    <plurals name="settings_sync_pending">
-        <item quantity="one">%d cambio pendiente de subir</item>
-        <item quantity="many">%d cambios pendientes de subir</item>
-        <item quantity="other">%d cambios pendientes de subir</item>
-    </plurals>
-    <string name="settings_sync_account_switch">Esperando a decidir qué hacer con los cambios de la otra cuenta.</string>
-    <string name="settings_security">Seguridad</string>
-    <string name="settings_security_hint">La contraseña de tu cuenta de Sito, la misma de Sito Notas y Sito Wallet.</string>
-    <string name="settings_current_password">Contraseña actual</string>
-    <string name="settings_new_password">Contraseña nueva</string>
-    <string name="settings_repeat_password">Repite la contraseña nueva</string>
-    <string name="settings_change_password">Cambiar contraseña</string>
-    <string name="settings_password_wrong_current">La contraseña actual no es correcta</string>
-    <string name="settings_password_updated">Contraseña cambiada. Cerrando sesión…</string>
-    <string name="settings_password_failed">No se pudo cambiar la contraseña: %1$s</string>
+    <!-- Secciones de ajustes de SitoKit, texto para hábitos (sobrescribe kit_*) -->
+    <string name="kit_settings_no_account">Sin cuenta: tus hábitos se guardan solo en este teléfono. Entra para sincronizarlos y tener una copia.</string>
+    <string name="kit_settings_sign_out_message">Tus hábitos se quedan en este teléfono.</string>
+    <string name="kit_settings_security_hint">La contraseña de tu cuenta de Sito, la misma de Sito Notas y Sito Wallet.</string>
 </resources>

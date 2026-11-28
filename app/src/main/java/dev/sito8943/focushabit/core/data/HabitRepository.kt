@@ -7,6 +7,7 @@ import dev.sito8943.focushabit.core.model.Frequency
 import dev.sito8943.focushabit.core.model.Habit
 import dev.sito8943.focushabit.core.model.HabitKind
 import dev.sito8943.focushabit.core.model.HabitLog
+import dev.sito8943.kit.sync.VersionClock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
