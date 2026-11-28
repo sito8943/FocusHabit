@@ -1,6 +1,26 @@
 package dev.sito8943.focushabit.feature.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.input.ImeAction
+import dev.sito8943.focushabit.core.sync.SyncStatus
+import dev.sito8943.focushabit.ui.patterns.AccountField
+import dev.sito8943.focushabit.ui.patterns.FormHeight
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -40,13 +60,21 @@ import dev.sito8943.focushabit.ui.patterns.TitleText
 
 @Composable
 fun SettingsScreen(
+    account: AccountUiState,
+    password: PasswordFormState,
+    onSignIn: () -> Unit,
+    onSignOut: () -> Unit,
+    onSyncNow: () -> Unit,
+    onCurrentPasswordChange: (String) -> Unit,
+    onNewPasswordChange: (String) -> Unit,
+    onRepeatPasswordChange: (String) -> Unit,
+    onChangePassword: () -> Unit,
     language: AppLanguage,
     theme: ThemeMode,
     weekStart: WeekStart,
     onLanguage: (AppLanguage) -> Unit,
     onTheme: (ThemeMode) -> Unit,
     onWeekStart: (WeekStart) -> Unit,
-    onRecoveryCode: () -> Unit,
     onCategories: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -67,6 +95,11 @@ fun SettingsScreen(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            AccountCard(account, onSignIn, onSignOut)
+            if (account.email != null) {
+                SyncCard(account, onSyncNow)
+                SecurityCard(password, onCurrentPasswordChange, onNewPasswordChange, onRepeatPasswordChange, onChangePassword)
+            }
             Choice(
                 label = stringResource(R.string.settings_language),
                 options = AppLanguage.entries,
@@ -109,27 +142,6 @@ fun SettingsScreen(
                 SectionLabel(stringResource(R.string.settings_data))
                 Spacer(Modifier.height(8.dp))
                 SettingsLink(Fa.Tag, stringResource(R.string.categories_title), stringResource(R.string.settings_categories_hint), onCategories)
-                Spacer(Modifier.height(8.dp))
-                Surface(
-                    onClick = onRecoveryCode,
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        FaIcon(Fa.Key, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.tertiary)
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(stringResource(R.string.recovery_title), style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                stringResource(R.string.settings_recovery_hint),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        FaIcon(Fa.ChevronRight, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
             }
 
             FocusCard(Modifier.fillMaxWidth()) {
@@ -197,3 +209,207 @@ private fun SettingsLink(icon: String, title: String, hint: String, onClick: () 
         }
     }
 }
+
+/** Guest: what an account adds and "Sign in". Signed in: who, and "Sign out" (confirmed). */
+@Composable
+private fun AccountCard(account: AccountUiState, onSignIn: () -> Unit, onSignOut: () -> Unit) {
+    var confirmSignOut by rememberSaveable { mutableStateOf(false) }
+    FocusCard(Modifier.fillMaxWidth()) {
+        SectionLabel(stringResource(R.string.settings_account))
+        Spacer(Modifier.height(10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            FaIcon(Fa.User, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.tertiary)
+            Spacer(Modifier.width(12.dp))
+            Text(
+                account.email?.let { stringResource(R.string.settings_signed_in_as, it) }
+                    ?: stringResource(R.string.settings_no_account),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        if (account.email == null) {
+            Button(onClick = onSignIn, modifier = Modifier.fillMaxWidth().height(FormHeight), shape = RoundedCornerShape(12.dp)) {
+                Text(stringResource(R.string.auth_sign_in))
+            }
+        } else {
+            OutlinedButton(
+                onClick = { confirmSignOut = true },
+                modifier = Modifier.fillMaxWidth().height(FormHeight),
+                shape = RoundedCornerShape(12.dp),
+            ) {
+                FaIcon(Fa.SignOut, null, Modifier.size(16.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.settings_sign_out))
+            }
+        }
+    }
+    if (confirmSignOut) {
+        AlertDialog(
+            onDismissRequest = { confirmSignOut = false },
+            title = { Text(stringResource(R.string.settings_sign_out)) },
+            text = {
+                Text(
+                    stringResource(
+                        if (account.pending > 0) R.string.settings_sign_out_pending else R.string.settings_sign_out_message,
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmSignOut = false
+                    onSignOut()
+                }) { Text(stringResource(R.string.settings_sign_out), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmSignOut = false }) { Text(stringResource(R.string.common_cancel)) }
+            },
+        )
+    }
+}
+
+@Composable
+private fun SyncCard(account: AccountUiState, onSyncNow: () -> Unit) {
+    val syncing = account.syncStatus is SyncStatus.Syncing
+    FocusCard(Modifier.fillMaxWidth()) {
+        SectionLabel(stringResource(R.string.settings_sync))
+        Spacer(Modifier.height(10.dp))
+        Text(syncStatusText(account.syncStatus), style = MaterialTheme.typography.bodyMedium)
+        account.lastSyncAt?.let {
+            Text(
+                stringResource(R.string.settings_sync_last, formatDateTime(it)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(
+            if (account.pending == 0) {
+                stringResource(R.string.settings_sync_nothing_pending)
+            } else {
+                pluralStringResource(R.plurals.settings_sync_pending, account.pending, account.pending)
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(12.dp))
+        Button(
+            onClick = onSyncNow,
+            enabled = !syncing,
+            modifier = Modifier.fillMaxWidth().height(FormHeight),
+            shape = RoundedCornerShape(12.dp),
+        ) {
+            if (syncing) {
+                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+            } else {
+                FaIcon(Fa.Sync, null, Modifier.size(16.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.sync_now))
+            }
+        }
+    }
+}
+
+/** Change the account password (sito-auth: every product of the account). */
+@Composable
+private fun SecurityCard(
+    form: PasswordFormState,
+    onCurrentChange: (String) -> Unit,
+    onNewChange: (String) -> Unit,
+    onRepeatChange: (String) -> Unit,
+    onSubmit: () -> Unit,
+) {
+    val enabled = !form.loading && !form.done
+    FocusCard(Modifier.fillMaxWidth()) {
+        SectionLabel(stringResource(R.string.settings_security))
+        Spacer(Modifier.height(4.dp))
+        Text(
+            stringResource(R.string.settings_security_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(8.dp))
+        AccountField(
+            value = form.current,
+            onValueChange = onCurrentChange,
+            label = stringResource(R.string.settings_current_password),
+            modifier = Modifier.fillMaxWidth(),
+            enabled = enabled,
+            password = true,
+            contentType = ContentType.Password,
+            error = when (form.error) {
+                PasswordError.CURRENT_REQUIRED -> stringResource(R.string.auth_error_password_required)
+                PasswordError.WRONG_CURRENT -> stringResource(R.string.settings_password_wrong_current)
+                else -> null
+            },
+        )
+        AccountField(
+            value = form.new,
+            onValueChange = onNewChange,
+            label = stringResource(R.string.settings_new_password),
+            modifier = Modifier.fillMaxWidth(),
+            enabled = enabled,
+            password = true,
+            contentType = ContentType.NewPassword,
+            error = stringResource(R.string.auth_error_password_too_short).takeIf { form.error == PasswordError.TOO_SHORT },
+        )
+        AccountField(
+            value = form.repeat,
+            onValueChange = onRepeatChange,
+            label = stringResource(R.string.settings_repeat_password),
+            modifier = Modifier.fillMaxWidth(),
+            enabled = enabled,
+            password = true,
+            imeAction = ImeAction.Done,
+            contentType = ContentType.NewPassword,
+            error = stringResource(R.string.auth_error_passwords_differ).takeIf { form.error == PasswordError.MISMATCH },
+        )
+        when {
+            form.done -> Text(
+                stringResource(R.string.settings_password_updated),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            form.error == PasswordError.NETWORK -> Text(
+                stringResource(R.string.auth_error_network),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+            form.error == PasswordError.OTHER -> Text(
+                stringResource(R.string.settings_password_failed, form.errorDetail.orEmpty()),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        Button(
+            onClick = onSubmit,
+            enabled = enabled && form.current.isNotEmpty() && form.new.isNotEmpty() && form.repeat.isNotEmpty(),
+            modifier = Modifier.fillMaxWidth().height(FormHeight),
+            shape = RoundedCornerShape(12.dp),
+        ) {
+            if (form.loading) {
+                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+            } else {
+                FaIcon(Fa.Lock, null, Modifier.size(16.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.settings_change_password))
+            }
+        }
+    }
+}
+
+@Composable
+private fun syncStatusText(status: SyncStatus): String = when (status) {
+    SyncStatus.Idle -> stringResource(R.string.settings_sync_idle)
+    SyncStatus.Syncing -> stringResource(R.string.settings_sync_running)
+    is SyncStatus.UpToDate -> stringResource(R.string.settings_sync_ok)
+    is SyncStatus.Failed ->
+        if (status.offline) stringResource(R.string.settings_sync_offline)
+        else stringResource(R.string.settings_sync_failed, status.message)
+    is SyncStatus.AccountSwitch -> stringResource(R.string.settings_sync_account_switch)
+}
+
+private fun formatDateTime(epochMillis: Long): String =
+    DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
+        .withLocale(Locale.getDefault())
+        .format(Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault()))

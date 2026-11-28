@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0
+
+- `f68e86f` docs: sync API contract
+- `c00c887` feat: sito-auth session and REST client
+- `eab14a1` feat: sign in with the Sito account
+- `fe3afb1` refactor!: retire the recovery code and the Supabase sync
+- `2de92e1` feat(data): sync columns and Room migration 5 to 6
+- `d4602eb` fix: debug habits API on port 8085 and server edge cases in the contract
+- `268f3ba` feat(sync): account sync against servers/habits
+- `0ab31dd` feat(settings): account, sync and security sections
+- `49374cd` docs: account and habits server instead of Supabase
+- `98dcc26` feat: Focus Habit logo on the sign-in screen
+
 ## 0.2.1
 
 - `ec5deb9` feat: make the selected category chip stand out

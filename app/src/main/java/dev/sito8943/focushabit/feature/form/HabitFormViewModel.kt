@@ -8,7 +8,6 @@ import dev.sito8943.focushabit.core.model.Frequency
 import dev.sito8943.focushabit.core.model.Habit
 import dev.sito8943.focushabit.core.model.HabitColors
 import dev.sito8943.focushabit.core.model.HabitKind
-import dev.sito8943.focushabit.core.settings.SyncCodeStore
 import java.time.DayOfWeek
 import java.time.LocalTime
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,7 +56,6 @@ data class HabitFormState(
 class HabitFormViewModel(
     private val habitId: Long?,
     private val repository: HabitRepository,
-    private val codeStore: SyncCodeStore,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HabitFormState(loading = habitId != null))
@@ -73,7 +71,7 @@ class HabitFormViewModel(
             }
         }
         viewModelScope.launch {
-            repository.observeCategories(codeStore.code.value).collect { categories ->
+            repository.observeCategories().collect { categories ->
                 _state.update { form ->
                     // A category deleted meanwhile is no longer selectable. One just created
                     // (selected before this list caught up) is kept: it was never in the old list.
@@ -92,7 +90,6 @@ class HabitFormViewModel(
         _state.update { it.copy(saving = true) }
         viewModelScope.launch {
             repository.saveHabit(
-                code = codeStore.code.value,
                 id = habitId,
                 draft = Habit(
                     id = habitId ?: 0,

@@ -12,18 +12,16 @@ She uses `FocusHabit-0.1.0.apk` (local-only) during the week.
 - [ ] Check her real data looks right: streaks, "other days", quit habits, goals.
 - [ ] Fix what blocks daily use before anything new. Release as 0.1.x.
 
-### 2. Backend (sync with the web)
+### 2. Backend: account + habits server
 
-The engine exists (`core/sync`); the server does not.
+Done on the app side (`feat/account-sync`): sito-auth account, `servers/habits`, sync like Sito Notas
+(contract: `docs/sync-api.md`). The 4-character recovery code and Supabase are gone.
 
-- [ ] Run `docs/supabase-schema.sql` in Supabase (tables `habits`, `habit_logs`, RLS for anon).
-- [ ] Add the local-only columns to the schema: `icon`, `kind`, `frequency`, `frequency_value`,
-      `goal`, `start_date`. Same names as Room.
-- [ ] Push edits: today only creates and soft-deletes sync; PATCH name/colour/icon/frequency/goal.
-- [ ] Web (`habbit-tracker`): read/write the new columns, Font Awesome icon by name (same v7).
-- [ ] First sync of existing phone data (upload, keep ids), then build with `-Psync=true`.
-- [ ] Security note: the 4-char code is the only access control (anon key can read every row).
-      Decide: keep, longer code, or Supabase Auth/RLS per code.
+- [ ] Device test against the real servers: first sign-in uploads the guest data, a second phone
+      downloads it, mark/unmark the same day on both, delete a habit and a category.
+- [ ] Release 0.3.0 (Room 5 → 6 migration: back up the phone before installing).
+- [ ] Web (`habbit-tracker`): move from Supabase to sito-auth + `servers/habits` (later). Until then
+      the web and the app do not share data.
 
 ### 3. Reminders (local notifications)
 

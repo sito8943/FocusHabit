@@ -1,127 +1,163 @@
 package dev.sito8943.focushabit.core.sync
 
-import dev.sito8943.focushabit.core.data.HabitDao
+import dev.sito8943.focushabit.core.auth.SessionState
+import dev.sito8943.focushabit.core.data.PendingStats
 import dev.sito8943.focushabit.core.network.NetworkException
-import dev.sito8943.focushabit.core.network.NotConfiguredException
-import java.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
+/** Visible sync state. */
 sealed interface SyncStatus {
+    /** No account (everything stays on the phone), or nothing run yet. */
     data object Idle : SyncStatus
+
     data object Syncing : SyncStatus
-    data class UpToDate(val at: Instant) : SyncStatus
+
+    data class UpToDate(val at: Long) : SyncStatus
 
     /** [offline] separates "no network" (fixes itself) from a server rejection. */
     data class Failed(val message: String, val offline: Boolean) : SyncStatus
-    data object NotConfigured : SyncStatus
+
+    /**
+     * Another account signed in and [pending] changes of the previous one are
+     * not uploaded: no sync until she decides (`resolveAccountSwitch`).
+     */
+    data class AccountSwitch(val pending: Int) : SyncStatus
 }
 
 /**
- * Syncs on its own, same approach as SitoWallet's coordinator: Room re-emits
- * the pending count whenever something changes, so no screen has to remember
- * to ask for a sync. Also syncs when the code changes and when the app comes
- * to the foreground ([refresh]), to pick up changes made on the web.
+ * Decides **when** to sync; `SyncEngine` decides **how** (from SitoNotas).
  *
- * No WorkManager: the only source of changes is the app being open, and what
+ * Triggers:
+ * - local changes (Room re-emits the pending stats), debounced 1.5 s so a
+ *   burst of taps goes up together;
+ * - signing in;
+ * - the app coming to the foreground ([requestSync] from `MainActivity.onStart`);
+ * - "Sync now" ([syncNow]).
+ *
+ * A failure is not retried in a loop: the next trigger retries. A mutex
+ * serializes passes: two at once would create the same rows twice.
+ *
+ * No WorkManager and no WebSocket: habits change with the app open, and what
  * is left pending goes up the next time it opens.
  */
 class SyncCoordinator(
     private val engine: SyncEngine,
-    private val habits: HabitDao,
-    private val code: StateFlow<String>,
-    private val isConfigured: Boolean,
+    private val pendingStats: Flow<PendingStats>,
+    private val sessionState: StateFlow<SessionState>,
     private val scope: CoroutineScope,
-    private val now: () -> Instant = Instant::now,
+    private val accountGuard: AccountGuard? = null,
+    private val debounceMillis: Long = DEBOUNCE_MILLIS,
+    private val now: () -> Long = System::currentTimeMillis,
 ) {
 
-    private val _status = MutableStateFlow<SyncStatus>(
-        if (isConfigured) SyncStatus.Idle else SyncStatus.NotConfigured,
-    )
+    private val _status = MutableStateFlow<SyncStatus>(SyncStatus.Idle)
     val status: StateFlow<SyncStatus> = _status.asStateFlow()
 
-    /** One sync at a time: two in parallel would push the same rows twice. */
-    private val running = Mutex()
+    private val requests = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
-    /** Last failure, so a server rejection is not retried in a tight loop. */
-    private var lastFailure: Pair<Int, Instant>? = null
+    private val running = Mutex()
 
     @OptIn(FlowPreview::class)
     fun start() {
-        if (!isConfigured) return
         scope.launch {
-            combine(habits.observePendingCount(), code) { pending, code -> pending to code }
+            val localChanges = pendingStats
                 .distinctUntilChanged()
-                .debounce(DEBOUNCE_MILLIS)
-                .collect { (pending, code) ->
-                    if (pending > 0 && !inCooldown(pending)) sync(code)
-                }
+                // Zero pending is exactly what a finished upload emits: syncing
+                // on it again would loop on empty downloads.
+                .filter { it.count > 0 }
+                .debounce(debounceMillis)
+                .map { }
+
+            val signedIn = sessionState
+                .map { (it as? SessionState.Authenticated)?.session?.userId }
+                .distinctUntilChanged()
+                .filterNotNull()
+                .map { }
+
+            merge(localChanges, signedIn, requests)
+                .conflate()
+                .collect { runSync() }
         }
+
+        // Without an account the status is Idle even with pending changes.
         scope.launch {
-            // A new code (restored on this phone) needs its data.
-            code.collect { sync(it) }
+            sessionState.collect { session ->
+                if (session !is SessionState.Authenticated) _status.value = SyncStatus.Idle
+            }
         }
     }
 
-    /** App back in the foreground, or the sync button. */
-    fun refresh() {
-        if (!isConfigured) return
-        scope.launch { sync(code.value) }
+    /** Foreground and other triggers that do not wait for the result. */
+    fun requestSync() {
+        requests.tryEmit(Unit)
     }
 
-    /**
-     * Downloads [newCode] before the caller switches to it, so a failure leaves
-     * the current code in place. Pending changes of the current code are pushed
-     * first: they keep their own code and are not lost.
-     */
-    suspend fun restore(newCode: String) {
-        if (!isConfigured) throw NotConfiguredException()
-        running.withLock {
-            runCatching { engine.push() }
-            engine.pull(newCode)
+    /** The manual button: syncs now and returns the result. */
+    suspend fun syncNow(): Result<SyncResult> = runSync()
+
+    /** Answer of the account switch dialog: [upload] the pending changes to the new account, or discard them. */
+    fun resolveAccountSwitch(upload: Boolean) {
+        val userId = currentUserId() ?: return
+        scope.launch {
+            running.withLock {
+                accountGuard?.resolve(userId, upload)
+                _status.value = SyncStatus.Idle
+            }
+            runSync()
         }
     }
 
-    private suspend fun sync(code: String) = running.withLock {
-        _status.value = SyncStatus.Syncing
-        try {
-            engine.push()
-            engine.pull(code)
-            lastFailure = null
-            _status.value = SyncStatus.UpToDate(now())
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: NetworkException) {
-            fail(error, offline = true)
-        } catch (error: Exception) {
-            fail(error, offline = false)
+    private fun currentUserId(): Long? = (sessionState.value as? SessionState.Authenticated)?.session?.userId
+
+    private suspend fun runSync(): Result<SyncResult> {
+        val userId = currentUserId() ?: return Result.failure(IllegalStateException("No session"))
+
+        return running.withLock {
+            val waiting = accountGuard?.check(userId) ?: 0
+            if (waiting > 0) {
+                _status.value = SyncStatus.AccountSwitch(waiting)
+                return@withLock Result.failure(AccountSwitchPendingException(waiting))
+            }
+            _status.value = SyncStatus.Syncing
+            try {
+                val result = engine.sync(userId)
+                _status.value = SyncStatus.UpToDate(now())
+                Result.success(result)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: NetworkException) {
+                _status.value = SyncStatus.Failed(error.message.orEmpty(), offline = true)
+                Result.failure(error)
+            } catch (error: Exception) {
+                _status.value = SyncStatus.Failed(error.message ?: error.javaClass.simpleName, offline = false)
+                Result.failure(error)
+            }
         }
-    }
-
-    private suspend fun fail(error: Exception, offline: Boolean) {
-        lastFailure = habits.pendingCount() to now()
-        _status.value = SyncStatus.Failed(error.message.orEmpty(), offline)
-    }
-
-    /** After a failure, wait before retrying the same thing; new changes retry at once. */
-    private fun inCooldown(pending: Int): Boolean {
-        val (failedPending, at) = lastFailure ?: return false
-        if (pending != failedPending) return false
-        return now().toEpochMilli() - at.toEpochMilli() < RETRY_COOLDOWN_MILLIS
     }
 
     private companion object {
-        const val DEBOUNCE_MILLIS = 1_000L
-        const val RETRY_COOLDOWN_MILLIS = 60_000L
+        const val DEBOUNCE_MILLIS = 1_500L
     }
 }
+
+/** No sync: the previous account's pending changes wait for a decision. */
+class AccountSwitchPendingException(val pending: Int) :
+    Exception("$pending changes of another account wait for a decision")

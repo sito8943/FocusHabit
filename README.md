@@ -13,12 +13,21 @@ Native Kotlin/Compose habit tracker, the Android side of the web app
   "due today" vs "other days", celebration when the day is complete.
 - Habit detail: 6-month grid, streak and best streak, weekday bars, goal progress, edit/delete.
 - Calendar with month navigation; week starting Sunday or Monday.
-- Settings: language (system/Español/English), theme (system/light/dark), recovery code.
-- Offline-first: everything lives on the phone (Room).
+- Settings: account, sync, password, language (system/Español/English), theme (system/light/dark), week start.
+- Offline-first: everything lives on the phone (Room); an account is optional.
 
-**Sync is off.** The engine (Room + push/pull against Supabase, modelled on SitoWallet)
-is in `core/sync`, but the backend tables do not exist yet — see
-[`docs/supabase-schema.sql`](docs/supabase-schema.sql) and [`docs/ROADMAP.md`](docs/ROADMAP.md).
+## Account and sync
+
+- **Account**: the Sito account (sito-auth), the same one as Sito Notas and Sito Wallet. Sign in,
+  create an account, forgot password (finished on the notes web), change password. "Continue without
+  account" keeps everything on the phone; installs from before 0.3 start as guests.
+- **Server**: `servers/habits` (`https://api.habits.sito8943.com`). Contract: [`docs/sync-api.md`](docs/sync-api.md).
+- **Sync** (same design as Sito Notas): Room is the local truth. Pull by cursor (server `updatedAt`)
+  then push creates/updates/deletes/restores; pending local rows are never overwritten. It runs after
+  local changes (1.5 s debounce), on sign-in, when the app comes to the foreground and with
+  "Sync now". Guest data uploads to the first account that signs in; another account asks first.
+  Signing out keeps the data on the phone.
+- The web app (`habbit-tracker`) still uses Supabase and will move to this server later.
 
 ## Build
 
@@ -35,8 +44,8 @@ Local, never committed:
 
 - `keystore.properties` + `focushabit-release.jks`: release signing. **Back them up**: an APK
   signed with another key cannot update an installed one (uninstall = local data lost).
-- `local.properties`: `sdk.dir`, and for `-Psync=true` builds `supabase.url` / `supabase.anonKey`
-  (the web's `VITE_SUPABASE_CO` / `VITE_SUPABASE_ANON`).
+- `local.properties`: `sdk.dir` and optional backend URLs (`focushabit.{debug,release}.{apiUrl,authUrl}`,
+  see `local.properties.example`). Debug defaults: emulator host `10.0.2.2`, habits `:8085`, auth `:8081`.
 
 ## Architecture
 
@@ -46,11 +55,12 @@ Single `:app` module, same conventions as SitoWallet (`../SitoWallet/ARCHITECTUR
 |---|---|
 | `core/model` | Habit, frequency, `HabitSchedule` (due days, streaks, goals) |
 | `core/data` | Room (local source of truth, migrations), `HabitRepository` |
-| `core/sync`, `core/network` | Supabase PostgREST client, push/pull engine, auto-sync coordinator |
+| `core/network`, `core/auth` | JSON client with silent refresh, sito-auth session (Keystore-encrypted) |
+| `core/sync` | Pull/push engine, auto-sync coordinator, account switch guard |
 | `core/icons` | Font Awesome 7 Free solid font + catalog (`tools/fontawesome`) |
-| `core/settings` | Recovery code, app settings |
+| `core/settings` | App settings, sync cursors |
 | `core/di` | `AppContainer`, the only construction root (no Hilt) |
-| `feature/*` | Today, calendar, habit detail, habit form, settings, recovery |
+| `feature/*` | Auth, today, calendar, habit detail, habit form, categories, settings |
 | `ui/patterns`, `ui/theme` | Reusable UI, brand colours, Bebas Neue + Roboto |
 
 ## Differences from the web (on purpose)
@@ -58,7 +68,7 @@ Single `:app` module, same conventions as SitoWallet (`../SitoWallet/ARCHITECTUR
 - Dates use the phone's local day (the web uses UTC).
 - Streaks stay alive until the day ends (the web resets to 0 every morning).
 - Deleting a habit soft-deletes its logs first (the web leaves them alive).
-- Icon, kind, frequency, goal, time of day and category are local-only until the backend has those columns.
+- Account and sync against `servers/habits`; the web is still on Supabase with the 4-character code.
 
 ## Credits
 

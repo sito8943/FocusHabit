@@ -12,19 +12,8 @@ fun loadProperties(name: String) = Properties().apply {
     if (file.exists()) file.inputStream().use(::load)
 }
 
-/**
- * Supabase project shared with the web app (habbit-tracker `.env`:
- * VITE_SUPABASE_CO / VITE_SUPABASE_ANON). Lives in local.properties, never in Git.
- */
+/** Machine-local values (sdk.dir, backend URL overrides). Never in Git. */
 val localProperties = loadProperties("local.properties")
-
-/**
- * Sync is off by default: the Supabase tables do not exist yet (see
- * docs/supabase-schema.sql), so every build keeps habits on the phone only.
- * `-Psync=true` bakes the Supabase URL/key from local.properties in.
- */
-val syncEnabled = providers.gradleProperty("sync").orNull == "true"
-fun supabase(key: String) = if (syncEnabled) localProperties.getProperty(key, "") else ""
 
 /**
  * Release signing material, outside the repo (`keystore.properties` + `.jks` are
@@ -35,6 +24,17 @@ val keystoreProperties = loadProperties("keystore.properties")
 
 fun String.asBuildConfigString() = "\"" + replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
+/**
+ * Habits API (`servers/habits`) and sito-auth are two hosts (docs/sync-api.md).
+ * Overridable per build type in local.properties; 10.0.2.2 is the development
+ * machine as seen from the Android emulator.
+ */
+fun endpoint(key: String, default: String) = localProperties.getProperty(key, default).asBuildConfigString()
+val releaseApiUrl = endpoint("focushabit.release.apiUrl", "https://api.habits.sito8943.com")
+val releaseAuthUrl = endpoint("focushabit.release.authUrl", "https://api.auth.sito8943.com")
+val debugApiUrl = endpoint("focushabit.debug.apiUrl", "http://10.0.2.2:8085")
+val debugAuthUrl = endpoint("focushabit.debug.authUrl", "http://10.0.2.2:8081")
+
 android {
     namespace = "dev.sito8943.focushabit"
     compileSdk = 37
@@ -43,19 +43,8 @@ android {
         applicationId = "com.sito8943.focushabit"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.2.1"
-
-        buildConfigField(
-            "String",
-            "SUPABASE_URL",
-            supabase("supabase.url").asBuildConfigString(),
-        )
-        buildConfigField(
-            "String",
-            "SUPABASE_ANON_KEY",
-            supabase("supabase.anonKey").asBuildConfigString(),
-        )
+        versionCode = 5
+        versionName = "0.3.0"
     }
 
     signingConfigs {
@@ -73,6 +62,8 @@ android {
         debug {
             // Lives next to the release install instead of replacing it.
             applicationIdSuffix = ".debug"
+            buildConfigField("String", "API_BASE_URL", debugApiUrl)
+            buildConfigField("String", "AUTH_BASE_URL", debugAuthUrl)
         }
         release {
             signingConfig = signingConfigs.findByName("release")
@@ -82,6 +73,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            buildConfigField("String", "API_BASE_URL", releaseApiUrl)
+            buildConfigField("String", "AUTH_BASE_URL", releaseAuthUrl)
         }
     }
 
@@ -107,6 +100,20 @@ android {
                 "DebugProbesKt.bin",
                 "kotlin-tooling-metadata.json",
             )
+        }
+    }
+
+    testOptions {
+        unitTests {
+            // Robolectric needs the resources to build a Context.
+            isIncludeAndroidResources = true
+        }
+    }
+
+    sourceSets {
+        // MigrationTestHelper reads the exported schemas from the variant assets.
+        getByName("debug") {
+            assets.srcDir("$projectDir/schemas")
         }
     }
 
@@ -142,6 +149,9 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.room.testing)
 }
 
 /**

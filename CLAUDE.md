@@ -4,9 +4,13 @@
   `~/Documents/HSCode/HS Ecole/React Web/habbit-tracker`). Intentional differences are listed in README.md.
 - Conventions = `../SitoWallet/ARCHITECTURE_RULES.md` (Room as local truth, `AppContainer`, no Hilt,
   StateFlow ViewModels, minimal dependencies, explicit failures).
-- Never change the Supabase contract on one side only: `core/sync/HabitApi.kt` must stay compatible
-  with the web's `src/entities/*` queries and `docs/supabase-schema.sql`.
+- Backend = `servers/habits` (data) + sito-auth (account shared with SitoNotas/SitoWallet). The contract is
+  `docs/sync-api.md`: change it together with the server, never on one side only. Sync design follows
+  SitoNotas (`../SitoNotas/PROJECT_CONTEXT.md`, "Sync design").
+- The web app still uses Supabase and will be migrated to the new server later: do not keep anything
+  Supabase-compatible here.
 - Room schema changes need a `Migration`; never `fallbackToDestructiveMigration`.
 - Never commit `local.properties`, `keystore.properties` or `*.jks`.
 - Verify with `./gradlew :app:testDebugUnitTest :app:assembleDebug`; production APK with `./gradlew dist`.
-- Sync is off by default (`-Psync=true` to enable); see docs/ROADMAP.md.
+- Backend URLs: `local.properties` keys `focushabit.{debug,release}.{apiUrl,authUrl}` (see
+  `local.properties.example`); cleartext only in the debug manifest.

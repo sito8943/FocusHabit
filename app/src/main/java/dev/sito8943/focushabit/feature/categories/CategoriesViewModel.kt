@@ -6,12 +6,10 @@ import dev.sito8943.focushabit.core.data.HabitRepository
 import dev.sito8943.focushabit.core.model.CATEGORY_PREFABS
 import dev.sito8943.focushabit.core.model.Category
 import dev.sito8943.focushabit.core.model.CategoryPrefab
-import dev.sito8943.focushabit.core.settings.SyncCodeStore
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -32,16 +30,12 @@ data class CategoriesUiState(
 @OptIn(ExperimentalCoroutinesApi::class)
 class CategoriesViewModel(
     private val repository: HabitRepository,
-    private val codeStore: SyncCodeStore,
 ) : ViewModel() {
 
-    val state: StateFlow<CategoriesUiState> = codeStore.code
-        .flatMapLatest { code ->
-            combine(repository.observeCategories(code), repository.observeHabits(code)) { categories, habits ->
-                val counts = habits.groupingBy { it.categoryId }.eachCount()
-                CategoriesUiState(categories.map { CategoryItem(it, counts[it.id] ?: 0) }, loading = false)
-            }
-        }
+    val state: StateFlow<CategoriesUiState> = combine(repository.observeCategories(), repository.observeHabits()) { categories, habits ->
+        val counts = habits.groupingBy { it.categoryId }.eachCount()
+        CategoriesUiState(categories.map { CategoryItem(it, counts[it.id] ?: 0) }, loading = false)
+    }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CategoriesUiState())
 
     /** Called with the id of each category created here (not edits). */
@@ -53,7 +47,7 @@ class CategoriesViewModel(
         // Taken now: leaving the screen right after saving still selects it.
         val notify = onCreated.takeIf { category.id == 0L }
         viewModelScope.launch {
-            val id = repository.saveCategory(codeStore.code.value, category.copy(name = category.name.trim()))
+            val id = repository.saveCategory(category.copy(name = category.name.trim()))
             notify?.invoke(id)
         }
     }

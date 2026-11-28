@@ -2,19 +2,28 @@ package dev.sito8943.focushabit.core.di
 
 import android.content.Context
 import dev.sito8943.focushabit.BuildConfig
+import dev.sito8943.focushabit.core.auth.AndroidKeystoreSessionStore
+import dev.sito8943.focushabit.core.auth.SessionRepository
+import dev.sito8943.focushabit.core.auth.SessionStore
+import dev.sito8943.focushabit.core.network.RestClient
+import dev.sito8943.focushabit.feature.auth.AuthViewModel
+import dev.sito8943.focushabit.feature.auth.data.AuthApi
 import dev.sito8943.focushabit.core.data.FocusHabitDatabase
 import dev.sito8943.focushabit.core.data.HabitRepository
-import dev.sito8943.focushabit.core.network.SupabaseRest
-import dev.sito8943.focushabit.core.settings.AppSettings
-import dev.sito8943.focushabit.core.settings.SyncCodeStore
-import dev.sito8943.focushabit.core.sync.HabitApi
+import dev.sito8943.focushabit.core.data.VersionClock
+import dev.sito8943.focushabit.core.settings.SyncPreferences
+import dev.sito8943.focushabit.core.sync.AccountGuard
+import dev.sito8943.focushabit.core.sync.HabitsApi
 import dev.sito8943.focushabit.core.sync.SyncCoordinator
 import dev.sito8943.focushabit.core.sync.SyncEngine
+import dev.sito8943.focushabit.core.sync.SyncPull
+import dev.sito8943.focushabit.core.sync.SyncPush
+import dev.sito8943.focushabit.core.settings.AppSettings
 import dev.sito8943.focushabit.feature.calendar.CalendarViewModel
 import dev.sito8943.focushabit.feature.categories.CategoriesViewModel
 import dev.sito8943.focushabit.feature.form.HabitFormViewModel
 import dev.sito8943.focushabit.feature.habit.HabitDetailViewModel
-import dev.sito8943.focushabit.feature.recovery.RecoveryViewModel
+import dev.sito8943.focushabit.feature.settings.SettingsViewModel
 import dev.sito8943.focushabit.feature.today.HabitListOptionsStore
 import dev.sito8943.focushabit.feature.today.TodayViewModel
 import java.time.LocalDate
@@ -51,45 +60,79 @@ class AppContainer(context: Context) {
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val json = Json {
-        // PostgREST adds embedded resources (`habits`) and new columns over time.
+        // A new backend field must not break a version that does not know it.
         ignoreUnknownKeys = true
+        explicitNulls = false
+    }
+
+    private val sessionStore: SessionStore by lazy { AndroidKeystoreSessionStore(appContext, json) }
+
+    /**
+     * Two clients, one session: sito-auth and the habits API are different
+     * hosts, but both read the token and refresh through `SessionRepository`.
+     * The client <-> session cycle is broken with thunks, like SitoNotas.
+     */
+    private val authClient: RestClient by lazy {
+        RestClient(baseUrl = BuildConfig.AUTH_BASE_URL, json = json, tokens = { sessionRepository })
+    }
+
+    private val habitsClient: RestClient by lazy {
+        RestClient(baseUrl = BuildConfig.API_BASE_URL, json = json, tokens = { sessionRepository })
+    }
+
+    val authApi: AuthApi by lazy { AuthApi(authClient) }
+
+    val sessionRepository: SessionRepository by lazy {
+        SessionRepository(store = sessionStore, api = { authApi }, scope = applicationScope)
     }
 
     private val database: FocusHabitDatabase by lazy { FocusHabitDatabase.build(appContext) }
 
-    private val rest by lazy {
-        SupabaseRest(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_ANON_KEY, json)
-    }
-
-    val codeStore: SyncCodeStore by lazy { SyncCodeStore(appContext) }
-
     val settings: AppSettings by lazy { AppSettings(appContext) }
     val listOptions: HabitListOptionsStore by lazy { HabitListOptionsStore(appContext) }
 
-    val repository: HabitRepository by lazy { HabitRepository(database) }
+    private val versionClock = VersionClock()
 
-    val dates = DateState()
+    val repository: HabitRepository by lazy { HabitRepository(database, versionClock) }
+
+    val syncPreferences: SyncPreferences by lazy { SyncPreferences(appContext) }
+
+    private val habitsApi by lazy { HabitsApi(habitsClient) }
 
     val syncCoordinator: SyncCoordinator by lazy {
         SyncCoordinator(
-            engine = SyncEngine(database, HabitApi(rest, json)),
-            habits = database.habits(),
-            code = codeStore.code,
-            isConfigured = rest.isConfigured,
+            engine = SyncEngine(
+                push = SyncPush(database, habitsApi),
+                pull = SyncPull(database, habitsApi, syncPreferences),
+                state = syncPreferences,
+            ),
+            pendingStats = database.sync().observePendingStats(),
+            sessionState = sessionRepository.state,
             scope = applicationScope,
+            accountGuard = AccountGuard(database, syncPreferences),
         )
     }
 
-    fun createTodayViewModel() = TodayViewModel(repository, codeStore, dates, settings, listOptions)
+    val dates = DateState()
 
-    fun createCalendarViewModel() = CalendarViewModel(repository, codeStore, dates)
+    fun createSettingsViewModel() = SettingsViewModel(
+        session = sessionRepository,
+        syncCoordinator = syncCoordinator,
+        pendingStats = database.sync().observePendingStats(),
+        lastSyncAt = syncPreferences.lastSyncAt,
+        authApi = authApi,
+    )
+
+    fun createAuthViewModel() = AuthViewModel(authApi, sessionRepository)
+
+    fun createTodayViewModel() = TodayViewModel(repository, dates, settings, listOptions)
+
+    fun createCalendarViewModel() = CalendarViewModel(repository, dates)
 
     fun createHabitDetailViewModel(habitId: Long) =
-        HabitDetailViewModel(habitId, repository, codeStore, dates, settings)
+        HabitDetailViewModel(habitId, repository, dates, settings)
 
-    fun createHabitFormViewModel(habitId: Long?) = HabitFormViewModel(habitId, repository, codeStore)
+    fun createHabitFormViewModel(habitId: Long?) = HabitFormViewModel(habitId, repository)
 
-    fun createCategoriesViewModel() = CategoriesViewModel(repository, codeStore)
-
-    fun createRecoveryViewModel() = RecoveryViewModel(codeStore, syncCoordinator)
+    fun createCategoriesViewModel() = CategoriesViewModel(repository)
 }

@@ -5,21 +5,67 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import java.util.UUID
 
-/**
- * A habit as stored on this phone. Room is the local source of truth; the
- * server row is addressed only through [remoteId] (the local [id] never
- * matches the backend one).
+/*
+ * Sync state, the same in the three tables (SitoNotas' design, see
+ * docs/sync-api.md and `core/sync`):
  *
- * Deletion is logical ([deletedAt]) while the row exists on the server: the
- * soft delete still has to be pushed. A row that never reached the server is
- * deleted for real.
+ * - `remote_id`: server id. Null = not created there yet. The local `id`
+ *   never matches it.
+ * - `client_id`: UUID sent as `clientId` on create, so a replayed create
+ *   returns the existing row instead of a duplicate.
+ * - `deleted_at`: soft delete. Rows are never deleted for real here: a delete
+ *   has to reach the server, and a create still in flight needs its row.
+ * - `remote_deleted`: what the server believes. `(deleted_at != null) !=
+ *   remote_deleted` is a delete (or restore) still to push.
+ * - `dirty`: fields changed since the last confirmed write (PATCH pending).
+ * - `local_version`: bumped on every local write. A confirmation clears
+ *   `dirty` only if the version did not move while the request was in flight.
+ * - `updated_at`: ISO-8601. The server's when synced, the local clock until then.
  */
+
+/** A user-defined group of habits. */
+@Entity(
+    tableName = "categories",
+    indices = [
+        Index(value = ["remote_id"], unique = true),
+        Index(value = ["client_id"], unique = true),
+    ],
+)
+data class CategoryEntity(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    @ColumnInfo(name = "remote_id")
+    val remoteId: Long? = null,
+    @ColumnInfo(name = "client_id")
+    val clientId: String = newClientId(),
+    val name: String,
+    val color: String,
+    val icon: String? = null,
+    /** Suggestion it came from while not renamed; the UI shows its translated name. */
+    @ColumnInfo(name = "prefab_key")
+    val prefabKey: String? = null,
+    @ColumnInfo(name = "created_at")
+    val createdAt: String,
+    @ColumnInfo(name = "updated_at")
+    val updatedAt: String = createdAt,
+    @ColumnInfo(name = "deleted_at")
+    val deletedAt: String? = null,
+    @ColumnInfo(name = "remote_deleted", defaultValue = "0")
+    val remoteDeleted: Boolean = false,
+    @ColumnInfo(defaultValue = "0")
+    val dirty: Boolean = true,
+    @ColumnInfo(name = "local_version", defaultValue = "0")
+    val localVersion: Long = 0,
+)
+
+/** A habit as stored on this phone. Room is the local source of truth. */
 @Entity(
     tableName = "habits",
     indices = [
         Index(value = ["remote_id"], unique = true),
-        Index(value = ["code"]),
+        Index(value = ["client_id"], unique = true),
     ],
 )
 data class HabitEntity(
@@ -27,16 +73,23 @@ data class HabitEntity(
     val id: Long = 0,
     @ColumnInfo(name = "remote_id")
     val remoteId: Long? = null,
-    /** Recovery code the habit belongs to. */
-    val code: String,
+    @ColumnInfo(name = "client_id")
+    val clientId: String = newClientId(),
     val name: String,
     val color: String,
-    /** ISO-8601 instant. Local time until the server returns its own. Orders the list. */
+    /** ISO-8601 instant. Orders the list. */
     @ColumnInfo(name = "created_at")
     val createdAt: String,
+    @ColumnInfo(name = "updated_at")
+    val updatedAt: String = createdAt,
     @ColumnInfo(name = "deleted_at")
     val deletedAt: String? = null,
-    // Local only for now: the server (and the web) do not have these yet.
+    @ColumnInfo(name = "remote_deleted", defaultValue = "0")
+    val remoteDeleted: Boolean = false,
+    @ColumnInfo(defaultValue = "0")
+    val dirty: Boolean = true,
+    @ColumnInfo(name = "local_version", defaultValue = "0")
+    val localVersion: Long = 0,
     /** Font Awesome icon name. */
     val icon: String? = null,
     /** `build` or `quit`. */
@@ -53,31 +106,15 @@ data class HabitEntity(
     val startDate: String = "",
     /** `HH:mm`, optional time of day. */
     val time: String? = null,
-    /** Optional [CategoryEntity] id; cleared by hand when the category is deleted. */
+    /** Optional local [CategoryEntity] id; cleared when the category is deleted. */
     @ColumnInfo(name = "category_id")
     val categoryId: Long? = null,
 )
 
-/** A user-defined group of habits. Local only: the server has no categories. */
-@Entity(tableName = "categories", indices = [Index(value = ["code"])])
-data class CategoryEntity(
-    @PrimaryKey(autoGenerate = true)
-    val id: Long = 0,
-    /** Recovery code it belongs to, like the habits. */
-    val code: String,
-    val name: String,
-    val color: String,
-    val icon: String? = null,
-    @ColumnInfo(name = "created_at")
-    val createdAt: String,
-    /** Suggestion it came from while not renamed; the UI shows its translated name. */
-    @ColumnInfo(name = "prefab_key")
-    val prefabKey: String? = null,
-)
-
 /**
  * One day marked as done. [logDate] is `YYYY-MM-DD`, the same plain date
- * string the server stores.
+ * string the server stores. Unmarking soft-deletes it; marking the same day
+ * again restores that row.
  */
 @Entity(
     tableName = "habit_logs",
@@ -91,6 +128,7 @@ data class CategoryEntity(
     ],
     indices = [
         Index(value = ["remote_id"], unique = true),
+        Index(value = ["client_id"], unique = true),
         Index(value = ["habit_id", "log_date"]),
     ],
 )
@@ -99,10 +137,23 @@ data class HabitLogEntity(
     val id: Long = 0,
     @ColumnInfo(name = "remote_id")
     val remoteId: Long? = null,
+    @ColumnInfo(name = "client_id")
+    val clientId: String = newClientId(),
     @ColumnInfo(name = "habit_id")
     val habitId: Long,
     @ColumnInfo(name = "log_date")
     val logDate: String,
+    @ColumnInfo(name = "updated_at")
+    val updatedAt: String = "",
     @ColumnInfo(name = "deleted_at")
     val deletedAt: String? = null,
+    @ColumnInfo(name = "remote_deleted", defaultValue = "0")
+    val remoteDeleted: Boolean = false,
+    @ColumnInfo(defaultValue = "0")
+    val dirty: Boolean = true,
+    @ColumnInfo(name = "local_version", defaultValue = "0")
+    val localVersion: Long = 0,
 )
+
+/** New UUID for `client_id`. */
+fun newClientId(): String = UUID.randomUUID().toString()
