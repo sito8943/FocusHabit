@@ -17,6 +17,9 @@ class FocusHabitApp : Application() {
         // Encrypted session read before the first frame: the first screen is known.
         container.sessionRepository.restore()
         adoptLegacyInstall()
+        // Sync lives with the process, not a screen: rotating or changing the
+        // language must not cut it halfway.
+        container.syncCoordinator.start()
     }
 
     /**

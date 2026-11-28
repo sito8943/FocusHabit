@@ -48,6 +48,7 @@ import dev.sito8943.focushabit.core.icons.Fa
 import dev.sito8943.focushabit.core.icons.FaIcon
 import dev.sito8943.focushabit.core.auth.SessionState
 import dev.sito8943.focushabit.core.di.AppContainer
+import dev.sito8943.focushabit.core.sync.SyncStatus
 import dev.sito8943.focushabit.feature.auth.ui.AuthScreen
 import dev.sito8943.focushabit.feature.calendar.CalendarScreen
 import dev.sito8943.focushabit.feature.categories.CategoriesScreen
@@ -98,6 +99,9 @@ fun MainScreen(container: AppContainer) {
 
     val today = viewModel { container.createTodayViewModel() }
     val calendar = viewModel { container.createCalendarViewModel() }
+    val syncStatus by container.syncCoordinator.status.collectAsStateWithLifecycle()
+    val sessionState by session.state.collectAsStateWithLifecycle()
+    val signedIn = sessionState is SessionState.Authenticated
 
     LifecycleResumeEffect(Unit) {
         container.dates.onResume()
@@ -165,6 +169,7 @@ fun MainScreen(container: AppContainer) {
                     }
                 },
                 actions = {
+                    if (signedIn) SyncButton(syncStatus) { container.syncCoordinator.requestSync() }
                     IconButton(onClick = { showSettings = true }) {
                         FaIcon(Fa.Settings, contentDescription = stringResource(R.string.settings_title), Modifier.size(22.dp))
                     }
@@ -207,6 +212,7 @@ fun MainScreen(container: AppContainer) {
                 .consumeWindowInsets(padding)
                 .imePadding(),
         ) {
+            SyncBanner(syncStatus)
             when (tab) {
                 Tab.Today -> {
                     val state by today.state.collectAsStateWithLifecycle()
@@ -390,5 +396,30 @@ private fun HabitDetailRoute(container: AppContainer, habitId: Long, onClose: ()
             onEdit = onEdit,
             modifier = Modifier.safeDrawingPadding(),
         )
+    }
+}
+
+@Composable
+private fun SyncButton(status: SyncStatus, onClick: () -> Unit) {
+    IconButton(onClick = onClick, enabled = status != SyncStatus.Syncing) {
+        if (status == SyncStatus.Syncing) {
+            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+        } else {
+            FaIcon(Fa.Sync, contentDescription = stringResource(R.string.sync_now))
+        }
+    }
+}
+
+/** Only when something is wrong. Offline is not an error: changes stay on the phone. */
+@Composable
+private fun SyncBanner(status: SyncStatus) {
+    if (status !is SyncStatus.Failed) return
+    val text = if (status.offline) stringResource(R.string.sync_offline) else stringResource(R.string.sync_failed, status.message)
+    Surface(
+        color = if (status.offline) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = if (status.offline) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(text, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), style = MaterialTheme.typography.bodySmall)
     }
 }

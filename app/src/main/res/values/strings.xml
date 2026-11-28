@@ -207,4 +207,13 @@
     <string name="auth_error_sign_up_disabled">New accounts are not open right now</string>
     <string name="auth_error_too_many">Too many attempts. Wait a moment and try again.</string>
     <string name="auth_error_unknown">Something went wrong. Try again.</string>
+
+    <!-- Sync -->
+    <string name="account_switch_title">Changes from another account</string>
+    <plurals name="account_switch_message">
+        <item quantity="one">There is %d unsynced change from the previous account. Upload it to this account or discard it?</item>
+        <item quantity="other">There are %d unsynced changes from the previous account. Upload them to this account or discard them?</item>
+    </plurals>
+    <string name="account_switch_upload">Upload to this account</string>
+    <string name="account_switch_discard">Discard</string>
 </resources>

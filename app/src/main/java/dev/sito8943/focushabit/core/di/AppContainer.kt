@@ -10,6 +10,14 @@ import dev.sito8943.focushabit.feature.auth.AuthViewModel
 import dev.sito8943.focushabit.feature.auth.data.AuthApi
 import dev.sito8943.focushabit.core.data.FocusHabitDatabase
 import dev.sito8943.focushabit.core.data.HabitRepository
+import dev.sito8943.focushabit.core.data.VersionClock
+import dev.sito8943.focushabit.core.settings.SyncPreferences
+import dev.sito8943.focushabit.core.sync.AccountGuard
+import dev.sito8943.focushabit.core.sync.HabitsApi
+import dev.sito8943.focushabit.core.sync.SyncCoordinator
+import dev.sito8943.focushabit.core.sync.SyncEngine
+import dev.sito8943.focushabit.core.sync.SyncPull
+import dev.sito8943.focushabit.core.sync.SyncPush
 import dev.sito8943.focushabit.core.settings.AppSettings
 import dev.sito8943.focushabit.feature.calendar.CalendarViewModel
 import dev.sito8943.focushabit.feature.categories.CategoriesViewModel
@@ -67,6 +75,10 @@ class AppContainer(context: Context) {
         RestClient(baseUrl = BuildConfig.AUTH_BASE_URL, json = json, tokens = { sessionRepository })
     }
 
+    private val habitsClient: RestClient by lazy {
+        RestClient(baseUrl = BuildConfig.API_BASE_URL, json = json, tokens = { sessionRepository })
+    }
+
     val authApi: AuthApi by lazy { AuthApi(authClient) }
 
     val sessionRepository: SessionRepository by lazy {
@@ -78,7 +90,27 @@ class AppContainer(context: Context) {
     val settings: AppSettings by lazy { AppSettings(appContext) }
     val listOptions: HabitListOptionsStore by lazy { HabitListOptionsStore(appContext) }
 
-    val repository: HabitRepository by lazy { HabitRepository(database) }
+    private val versionClock = VersionClock()
+
+    val repository: HabitRepository by lazy { HabitRepository(database, versionClock) }
+
+    val syncPreferences: SyncPreferences by lazy { SyncPreferences(appContext) }
+
+    private val habitsApi by lazy { HabitsApi(habitsClient) }
+
+    val syncCoordinator: SyncCoordinator by lazy {
+        SyncCoordinator(
+            engine = SyncEngine(
+                push = SyncPush(database, habitsApi),
+                pull = SyncPull(database, habitsApi, syncPreferences),
+                state = syncPreferences,
+            ),
+            pendingStats = database.sync().observePendingStats(),
+            sessionState = sessionRepository.state,
+            scope = applicationScope,
+            accountGuard = AccountGuard(database, syncPreferences),
+        )
+    }
 
     val dates = DateState()
 

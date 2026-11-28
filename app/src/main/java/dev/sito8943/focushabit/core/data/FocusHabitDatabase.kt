@@ -25,6 +25,8 @@ abstract class FocusHabitDatabase : RoomDatabase() {
 
     abstract fun categories(): CategoryDao
 
+    abstract fun sync(): SyncDao
+
     companion object {
         fun build(context: Context): FocusHabitDatabase =
             Room.databaseBuilder(context, FocusHabitDatabase::class.java, "focus-habit.db")

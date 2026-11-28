@@ -214,4 +214,14 @@
     <string name="auth_error_sign_up_disabled">Ahora mismo no se pueden crear cuentas</string>
     <string name="auth_error_too_many">Demasiados intentos. Espera un momento y vuelve a probar.</string>
     <string name="auth_error_unknown">Algo salió mal. Inténtalo de nuevo.</string>
+
+    <!-- Sincronización -->
+    <string name="account_switch_title">Cambios de otra cuenta</string>
+    <plurals name="account_switch_message">
+        <item quantity="one">Hay %d cambio sin subir de la cuenta anterior. ¿Lo subes a esta cuenta o lo descartas?</item>
+        <item quantity="many">Hay %d cambios sin subir de la cuenta anterior. ¿Los subes a esta cuenta o los descartas?</item>
+        <item quantity="other">Hay %d cambios sin subir de la cuenta anterior. ¿Los subes a esta cuenta o los descartas?</item>
+    </plurals>
+    <string name="account_switch_upload">Subir a esta cuenta</string>
+    <string name="account_switch_discard">Descartar</string>
 </resources>

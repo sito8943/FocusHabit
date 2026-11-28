@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.sito8943.focushabit.core.settings.AppSettings
 import dev.sito8943.focushabit.core.settings.ThemeMode
+import dev.sito8943.focushabit.feature.sync.AccountSwitchDialog
 import dev.sito8943.focushabit.ui.MainScreen
 import dev.sito8943.focushabit.ui.theme.FocusHabitTheme
 
@@ -22,6 +23,12 @@ class MainActivity : ComponentActivity() {
     /** Language chosen in Settings (recreated when it changes). */
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppSettings.localized(newBase))
+    }
+
+    /** Coming back to the foreground is a sync trigger (changes made on another device). */
+    override fun onStart() {
+        super.onStart()
+        (application as FocusHabitApp).container.syncCoordinator.requestSync()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,6 +59,7 @@ class MainActivity : ComponentActivity() {
             }
             FocusHabitTheme(darkTheme = dark) {
                 MainScreen(container)
+                AccountSwitchDialog(container.syncCoordinator)
             }
         }
     }
