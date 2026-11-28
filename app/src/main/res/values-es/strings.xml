@@ -224,4 +224,35 @@
     </plurals>
     <string name="account_switch_upload">Subir a esta cuenta</string>
     <string name="account_switch_discard">Descartar</string>
+
+    <!-- Ajustes: cuenta, sincronización, seguridad -->
+    <string name="settings_account">Cuenta</string>
+    <string name="settings_no_account">Sin cuenta: tus hábitos se guardan solo en este teléfono. Entra para sincronizarlos y tener una copia.</string>
+    <string name="settings_signed_in_as">Sesión iniciada como %1$s</string>
+    <string name="settings_sign_out">Cerrar sesión</string>
+    <string name="settings_sign_out_message">Tus hábitos se quedan en este teléfono.</string>
+    <string name="settings_sign_out_pending">Hay cambios sin sincronizar. Se quedan en este teléfono y se subirán cuando vuelvas a entrar.</string>
+    <string name="settings_sync">Sincronización</string>
+    <string name="settings_sync_idle">Aún no se ha sincronizado en esta sesión.</string>
+    <string name="settings_sync_running">Sincronizando…</string>
+    <string name="settings_sync_ok">Todo sincronizado.</string>
+    <string name="settings_sync_offline">Sin conexión. Se sincronizará cuando haya red.</string>
+    <string name="settings_sync_failed">No se pudo sincronizar: %1$s</string>
+    <string name="settings_sync_last">Última sincronización: %1$s</string>
+    <string name="settings_sync_nothing_pending">Nada pendiente de subir.</string>
+    <plurals name="settings_sync_pending">
+        <item quantity="one">%d cambio pendiente de subir</item>
+        <item quantity="many">%d cambios pendientes de subir</item>
+        <item quantity="other">%d cambios pendientes de subir</item>
+    </plurals>
+    <string name="settings_sync_account_switch">Esperando a decidir qué hacer con los cambios de la otra cuenta.</string>
+    <string name="settings_security">Seguridad</string>
+    <string name="settings_security_hint">La contraseña de tu cuenta de Sito, la misma de Sito Notas y Sito Wallet.</string>
+    <string name="settings_current_password">Contraseña actual</string>
+    <string name="settings_new_password">Contraseña nueva</string>
+    <string name="settings_repeat_password">Repite la contraseña nueva</string>
+    <string name="settings_change_password">Cambiar contraseña</string>
+    <string name="settings_password_wrong_current">La contraseña actual no es correcta</string>
+    <string name="settings_password_updated">Contraseña cambiada. Cerrando sesión…</string>
+    <string name="settings_password_failed">No se pudo cambiar la contraseña: %1$s</string>
 </resources>

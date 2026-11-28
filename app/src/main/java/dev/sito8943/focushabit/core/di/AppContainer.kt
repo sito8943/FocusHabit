@@ -23,6 +23,7 @@ import dev.sito8943.focushabit.feature.calendar.CalendarViewModel
 import dev.sito8943.focushabit.feature.categories.CategoriesViewModel
 import dev.sito8943.focushabit.feature.form.HabitFormViewModel
 import dev.sito8943.focushabit.feature.habit.HabitDetailViewModel
+import dev.sito8943.focushabit.feature.settings.SettingsViewModel
 import dev.sito8943.focushabit.feature.today.HabitListOptionsStore
 import dev.sito8943.focushabit.feature.today.TodayViewModel
 import java.time.LocalDate
@@ -113,6 +114,14 @@ class AppContainer(context: Context) {
     }
 
     val dates = DateState()
+
+    fun createSettingsViewModel() = SettingsViewModel(
+        session = sessionRepository,
+        syncCoordinator = syncCoordinator,
+        pendingStats = database.sync().observePendingStats(),
+        lastSyncAt = syncPreferences.lastSyncAt,
+        authApi = authApi,
+    )
 
     fun createAuthViewModel() = AuthViewModel(authApi, sessionRepository)
 

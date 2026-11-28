@@ -216,4 +216,34 @@
     </plurals>
     <string name="account_switch_upload">Upload to this account</string>
     <string name="account_switch_discard">Discard</string>
+
+    <!-- Settings: account, sync, security -->
+    <string name="settings_account">Account</string>
+    <string name="settings_no_account">No account: your habits are stored on this phone only. Sign in to sync them and keep a copy.</string>
+    <string name="settings_signed_in_as">Signed in as %1$s</string>
+    <string name="settings_sign_out">Sign out</string>
+    <string name="settings_sign_out_message">Your habits stay on this phone.</string>
+    <string name="settings_sign_out_pending">There are unsynced changes. They stay on this phone and will upload when you sign in again.</string>
+    <string name="settings_sync">Sync</string>
+    <string name="settings_sync_idle">Not synced in this session yet.</string>
+    <string name="settings_sync_running">Syncing…</string>
+    <string name="settings_sync_ok">Everything is synced.</string>
+    <string name="settings_sync_offline">Offline. It will sync when there is a connection.</string>
+    <string name="settings_sync_failed">Could not sync: %1$s</string>
+    <string name="settings_sync_last">Last sync: %1$s</string>
+    <string name="settings_sync_nothing_pending">Nothing pending to upload.</string>
+    <plurals name="settings_sync_pending">
+        <item quantity="one">%d change pending upload</item>
+        <item quantity="other">%d changes pending upload</item>
+    </plurals>
+    <string name="settings_sync_account_switch">Waiting for a decision about the other account\'s changes.</string>
+    <string name="settings_security">Security</string>
+    <string name="settings_security_hint">The password of your Sito account, also used in Sito Notas and Sito Wallet.</string>
+    <string name="settings_current_password">Current password</string>
+    <string name="settings_new_password">New password</string>
+    <string name="settings_repeat_password">Repeat new password</string>
+    <string name="settings_change_password">Change password</string>
+    <string name="settings_password_wrong_current">The current password is not correct</string>
+    <string name="settings_password_updated">Password changed. Signing out…</string>
+    <string name="settings_password_failed">Could not change the password: %1$s</string>
 </resources>

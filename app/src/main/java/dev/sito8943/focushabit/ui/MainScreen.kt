@@ -135,6 +135,10 @@ fun MainScreen(container: AppContainer) {
         SettingsRoute(
             container,
             onClose = { showSettings = false },
+            onSignIn = {
+                authFromSettings = true
+                showAuth = true
+            },
             onCategories = { showCategories = true },
         )
         return
@@ -249,8 +253,12 @@ fun MainScreen(container: AppContainer) {
 private fun SettingsRoute(
     container: AppContainer,
     onClose: () -> Unit,
+    onSignIn: () -> Unit,
     onCategories: () -> Unit,
 ) {
+    val vm = viewModel { container.createSettingsViewModel() }
+    val account by vm.account.collectAsStateWithLifecycle()
+    val password by vm.password.collectAsStateWithLifecycle()
     val settings = container.settings
     val language by settings.language.collectAsStateWithLifecycle()
     val theme by settings.theme.collectAsStateWithLifecycle()
@@ -259,6 +267,15 @@ private fun SettingsRoute(
     BackHandler(onBack = onClose)
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         SettingsScreen(
+            account = account,
+            password = password,
+            onSignIn = onSignIn,
+            onSignOut = vm::signOut,
+            onSyncNow = vm::syncNow,
+            onCurrentPasswordChange = vm::onCurrentPasswordChange,
+            onNewPasswordChange = vm::onNewPasswordChange,
+            onRepeatPasswordChange = vm::onRepeatPasswordChange,
+            onChangePassword = vm::changePassword,
             language = language,
             theme = theme,
             weekStart = weekStart,
@@ -272,7 +289,7 @@ private fun SettingsRoute(
             onWeekStart = settings::setWeekStart,
             onCategories = onCategories,
             onBack = onClose,
-            modifier = Modifier.safeDrawingPadding(),
+            modifier = Modifier.safeDrawingPadding().imePadding(),
         )
     }
 }
