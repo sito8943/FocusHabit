@@ -1,7 +1,7 @@
 package dev.sito8943.focushabit.feature.auth
 
-import dev.sito8943.focushabit.core.network.ApiException
-import dev.sito8943.focushabit.core.network.NetworkException
+import dev.sito8943.kit.network.ApiException
+import dev.sito8943.kit.network.NetworkException
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

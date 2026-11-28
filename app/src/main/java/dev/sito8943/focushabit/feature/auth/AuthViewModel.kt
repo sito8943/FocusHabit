@@ -3,8 +3,8 @@ package dev.sito8943.focushabit.feature.auth
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.sito8943.focushabit.core.auth.SessionRepository
-import dev.sito8943.focushabit.core.network.ApiException
-import dev.sito8943.focushabit.core.network.NetworkException
+import dev.sito8943.kit.network.ApiException
+import dev.sito8943.kit.network.NetworkException
 import dev.sito8943.focushabit.feature.auth.data.AuthApi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow

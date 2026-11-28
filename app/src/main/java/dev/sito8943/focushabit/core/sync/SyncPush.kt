@@ -4,7 +4,7 @@ import dev.sito8943.focushabit.core.data.CategoryEntity
 import dev.sito8943.focushabit.core.data.FocusHabitDatabase
 import dev.sito8943.focushabit.core.data.HabitEntity
 import dev.sito8943.focushabit.core.data.newClientId
-import dev.sito8943.focushabit.core.network.ApiException
+import dev.sito8943.kit.network.ApiException
 import java.time.Instant
 
 /** How much one push sent. */

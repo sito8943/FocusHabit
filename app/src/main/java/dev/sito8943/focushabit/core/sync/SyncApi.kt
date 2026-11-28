@@ -1,6 +1,6 @@
 package dev.sito8943.focushabit.core.sync
 
-import dev.sito8943.focushabit.core.network.RestClient
+import dev.sito8943.kit.network.RestClient
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 

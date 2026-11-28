@@ -5,8 +5,8 @@ import androidx.lifecycle.viewModelScope
 import dev.sito8943.focushabit.core.auth.SessionRepository
 import dev.sito8943.focushabit.core.auth.SessionState
 import dev.sito8943.focushabit.core.data.PendingStats
-import dev.sito8943.focushabit.core.network.ApiException
-import dev.sito8943.focushabit.core.network.NetworkException
+import dev.sito8943.kit.network.ApiException
+import dev.sito8943.kit.network.NetworkException
 import dev.sito8943.focushabit.core.sync.SyncCoordinator
 import dev.sito8943.focushabit.core.sync.SyncStatus
 import dev.sito8943.focushabit.feature.auth.MIN_PASSWORD_LENGTH

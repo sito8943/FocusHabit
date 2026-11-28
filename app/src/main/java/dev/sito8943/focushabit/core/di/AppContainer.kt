@@ -5,7 +5,7 @@ import dev.sito8943.focushabit.BuildConfig
 import dev.sito8943.focushabit.core.auth.AndroidKeystoreSessionStore
 import dev.sito8943.focushabit.core.auth.SessionRepository
 import dev.sito8943.focushabit.core.auth.SessionStore
-import dev.sito8943.focushabit.core.network.RestClient
+import dev.sito8943.kit.network.RestClient
 import dev.sito8943.focushabit.feature.auth.AuthViewModel
 import dev.sito8943.focushabit.feature.auth.data.AuthApi
 import dev.sito8943.focushabit.core.data.FocusHabitDatabase

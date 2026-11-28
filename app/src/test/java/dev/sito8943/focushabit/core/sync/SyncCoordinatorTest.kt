@@ -6,7 +6,7 @@ import dev.sito8943.focushabit.core.data.FocusHabitDatabase
 import dev.sito8943.focushabit.core.data.HabitRepository
 import dev.sito8943.focushabit.core.data.VersionClock
 import dev.sito8943.focushabit.core.model.Habit
-import dev.sito8943.focushabit.core.network.NetworkException
+import dev.sito8943.kit.network.NetworkException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

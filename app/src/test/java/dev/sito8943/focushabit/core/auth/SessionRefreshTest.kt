@@ -2,9 +2,9 @@ package dev.sito8943.focushabit.core.auth
 
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
-import dev.sito8943.focushabit.core.network.NetworkException
-import dev.sito8943.focushabit.core.network.RefreshOutcome
-import dev.sito8943.focushabit.core.network.RestClient
+import dev.sito8943.kit.network.NetworkException
+import dev.sito8943.kit.network.RefreshOutcome
+import dev.sito8943.kit.network.RestClient
 import dev.sito8943.focushabit.feature.auth.data.AuthApi
 import java.net.InetSocketAddress
 import kotlinx.coroutines.CoroutineScope

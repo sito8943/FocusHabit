@@ -1,7 +1,6 @@
 package dev.sito8943.focushabit.feature.auth.data
 
-import dev.sito8943.focushabit.core.network.HttpMethod
-import dev.sito8943.focushabit.core.network.RestClient
+import dev.sito8943.kit.network.RestClient
 
 /**
  * sito-auth endpoints (`servers/auth`). The same sign-in service as SitoNotas
@@ -40,10 +39,9 @@ class AuthApi(private val client: RestClient) {
      * expired token (the caller renews the session first with [session]).
      */
     suspend fun changePassword(currentPassword: String, newPassword: String) {
-        client.execute(
-            path = PASSWORD_CHANGE,
-            method = HttpMethod.POST,
-            body = client.encode(ChangePasswordRequest(currentPassword, newPassword)),
+        client.postForUnit(
+            PASSWORD_CHANGE,
+            ChangePasswordRequest(currentPassword, newPassword),
             auth = true,
             allowRefresh = false,
         )
