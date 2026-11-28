@@ -130,8 +130,6 @@ object Fa {
     const val User = "circle-user"
     const val SignOut = "arrow-right-from-bracket"
     const val Lock = "lock"
-    const val Eye = "eye"
-    const val EyeSlash = "eye-slash"
     const val Cloud = "cloud"
 }
 
