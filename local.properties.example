@@ -4,7 +4,7 @@ sdk.dir=/Users/<your-user>/Library/Android/sdk
 # Backends as seen from the device (docs/sync-api.md).
 #   Android emulator -> http://10.0.2.2:<port>
 #   real device      -> http://<lan-ip>:<port>
-focushabit.debug.apiUrl=http://10.0.2.2:8084
+focushabit.debug.apiUrl=http://10.0.2.2:8085
 focushabit.debug.authUrl=http://10.0.2.2:8081
 # Optional release overrides (defaults: api.habits / api.auth .sito8943.com)
 # focushabit.release.apiUrl=https://api.habits.sito8943.com

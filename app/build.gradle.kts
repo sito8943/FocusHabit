@@ -32,7 +32,7 @@ fun String.asBuildConfigString() = "\"" + replace("\\", "\\\\").replace("\"", "\
 fun endpoint(key: String, default: String) = localProperties.getProperty(key, default).asBuildConfigString()
 val releaseApiUrl = endpoint("focushabit.release.apiUrl", "https://api.habits.sito8943.com")
 val releaseAuthUrl = endpoint("focushabit.release.authUrl", "https://api.auth.sito8943.com")
-val debugApiUrl = endpoint("focushabit.debug.apiUrl", "http://10.0.2.2:8084")
+val debugApiUrl = endpoint("focushabit.debug.apiUrl", "http://10.0.2.2:8085")
 val debugAuthUrl = endpoint("focushabit.debug.authUrl", "http://10.0.2.2:8081")
 
 android {

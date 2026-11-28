@@ -8,7 +8,7 @@ Change both sides together.
 
 | | Release | Debug (emulator) |
 |---|---|---|
-| Habits API | `https://api.habits.sito8943.com` | `http://10.0.2.2:8084` |
+| Habits API | `https://api.habits.sito8943.com` | `http://10.0.2.2:8085` |
 | sito-auth | `https://api.auth.sito8943.com` | `http://10.0.2.2:8081` |
 
 ## Auth
@@ -113,6 +113,15 @@ Body: array of ids. Soft delete. Response `204`. Already deleted ids are fine.
 ### `PATCH /{res}/restore`
 
 Body: array of ids. Clears `deletedAt`. Response `204`.
+
+## Server behaviour where the rules above are silent
+
+- A habit created or updated with a `categoryId` of a deleted (own) category is stored with `categoryId = null`.
+- A create that replays a known `clientId` returns the existing id **even if that row is deleted**; it does not
+  restore it. To mark a log again after unmarking it, the app sends `PATCH /logs/restore` with the known id, or, if
+  the row never got a server id, creates it with a **new** `clientId` (which triggers the restore-by-`(habitId, logDate)` rule).
+- A `PATCH /logs/batch` that moves a log onto a `(habitId, logDate)` that already has a row → `409`.
+- `size` must be 1–500 (otherwise `400`).
 
 ## Sync order (app)
 
