@@ -12,19 +12,8 @@ fun loadProperties(name: String) = Properties().apply {
     if (file.exists()) file.inputStream().use(::load)
 }
 
-/**
- * Supabase project shared with the web app (habbit-tracker `.env`:
- * VITE_SUPABASE_CO / VITE_SUPABASE_ANON). Lives in local.properties, never in Git.
- */
+/** Machine-local values (sdk.dir, backend URL overrides). Never in Git. */
 val localProperties = loadProperties("local.properties")
-
-/**
- * Sync is off by default: the Supabase tables do not exist yet (see
- * docs/supabase-schema.sql), so every build keeps habits on the phone only.
- * `-Psync=true` bakes the Supabase URL/key from local.properties in.
- */
-val syncEnabled = providers.gradleProperty("sync").orNull == "true"
-fun supabase(key: String) = if (syncEnabled) localProperties.getProperty(key, "") else ""
 
 /**
  * Release signing material, outside the repo (`keystore.properties` + `.jks` are
@@ -56,17 +45,6 @@ android {
         targetSdk = 36
         versionCode = 4
         versionName = "0.2.1"
-
-        buildConfigField(
-            "String",
-            "SUPABASE_URL",
-            supabase("supabase.url").asBuildConfigString(),
-        )
-        buildConfigField(
-            "String",
-            "SUPABASE_ANON_KEY",
-            supabase("supabase.anonKey").asBuildConfigString(),
-        )
     }
 
     signingConfigs {

@@ -10,17 +10,11 @@ import dev.sito8943.focushabit.feature.auth.AuthViewModel
 import dev.sito8943.focushabit.feature.auth.data.AuthApi
 import dev.sito8943.focushabit.core.data.FocusHabitDatabase
 import dev.sito8943.focushabit.core.data.HabitRepository
-import dev.sito8943.focushabit.core.network.SupabaseRest
 import dev.sito8943.focushabit.core.settings.AppSettings
-import dev.sito8943.focushabit.core.settings.SyncCodeStore
-import dev.sito8943.focushabit.core.sync.HabitApi
-import dev.sito8943.focushabit.core.sync.SyncCoordinator
-import dev.sito8943.focushabit.core.sync.SyncEngine
 import dev.sito8943.focushabit.feature.calendar.CalendarViewModel
 import dev.sito8943.focushabit.feature.categories.CategoriesViewModel
 import dev.sito8943.focushabit.feature.form.HabitFormViewModel
 import dev.sito8943.focushabit.feature.habit.HabitDetailViewModel
-import dev.sito8943.focushabit.feature.recovery.RecoveryViewModel
 import dev.sito8943.focushabit.feature.today.HabitListOptionsStore
 import dev.sito8943.focushabit.feature.today.TodayViewModel
 import java.time.LocalDate
@@ -81,12 +75,6 @@ class AppContainer(context: Context) {
 
     private val database: FocusHabitDatabase by lazy { FocusHabitDatabase.build(appContext) }
 
-    private val rest by lazy {
-        SupabaseRest(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_ANON_KEY, json)
-    }
-
-    val codeStore: SyncCodeStore by lazy { SyncCodeStore(appContext) }
-
     val settings: AppSettings by lazy { AppSettings(appContext) }
     val listOptions: HabitListOptionsStore by lazy { HabitListOptionsStore(appContext) }
 
@@ -94,28 +82,16 @@ class AppContainer(context: Context) {
 
     val dates = DateState()
 
-    val syncCoordinator: SyncCoordinator by lazy {
-        SyncCoordinator(
-            engine = SyncEngine(database, HabitApi(rest, json)),
-            habits = database.habits(),
-            code = codeStore.code,
-            isConfigured = rest.isConfigured,
-            scope = applicationScope,
-        )
-    }
-
     fun createAuthViewModel() = AuthViewModel(authApi, sessionRepository)
 
-    fun createTodayViewModel() = TodayViewModel(repository, codeStore, dates, settings, listOptions)
+    fun createTodayViewModel() = TodayViewModel(repository, dates, settings, listOptions)
 
-    fun createCalendarViewModel() = CalendarViewModel(repository, codeStore, dates)
+    fun createCalendarViewModel() = CalendarViewModel(repository, dates)
 
     fun createHabitDetailViewModel(habitId: Long) =
-        HabitDetailViewModel(habitId, repository, codeStore, dates, settings)
+        HabitDetailViewModel(habitId, repository, dates, settings)
 
-    fun createHabitFormViewModel(habitId: Long?) = HabitFormViewModel(habitId, repository, codeStore)
+    fun createHabitFormViewModel(habitId: Long?) = HabitFormViewModel(habitId, repository)
 
-    fun createCategoriesViewModel() = CategoriesViewModel(repository, codeStore)
-
-    fun createRecoveryViewModel() = RecoveryViewModel(codeStore, syncCoordinator)
+    fun createCategoriesViewModel() = CategoriesViewModel(repository)
 }

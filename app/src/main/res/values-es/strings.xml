@@ -16,23 +16,10 @@
     <string name="calendar_legend_selected">Elegido</string>
     <string name="calendar_legend_logged">Hecho</string>
     <string name="calendar_legend_today">Hoy</string>
-    <string name="recovery_title">Código de recuperación</string>
-    <string name="recovery_description">Guarda este código. Úsalo en otro dispositivo para recuperar y sincronizar tus hábitos.</string>
-    <string name="recovery_copy">Copiar código</string>
-    <string name="recovery_copied">Código copiado</string>
-    <string name="recovery_have_code">Ya tengo un código</string>
-    <string name="recovery_restore_label">Restaurar con código</string>
-    <string name="recovery_use_code">Usar código</string>
-    <string name="recovery_show_mine">Ver mi código</string>
-    <string name="recovery_invalid">Usa un código válido de 4 caracteres (letras y números).</string>
-    <string name="recovery_applied">Código aplicado. Se cargaron tus hábitos y registros.</string>
-    <string name="recovery_failed">No se pudieron cargar los datos de este código: %1$s</string>
-    <string name="recovery_offline">Sin conexión. Conéctate a internet para restaurar un código.</string>
 
     <string name="sync_now">Sincronizar ahora</string>
     <string name="sync_offline">Sin conexión. Los cambios se guardan en el móvil y se sincronizarán después.</string>
     <string name="sync_failed">No se pudo sincronizar: %1$s. Los cambios se guardan en el móvil.</string>
-    <string name="sync_not_configured">La sincronización no está configurada en esta versión. Los cambios se guardan en el móvil.</string>
 
     <string name="common_cancel">Cancelar</string>
     <string name="common_delete">Borrar</string>
@@ -193,7 +180,6 @@
     <string name="settings_sunday">Domingo</string>
     <string name="settings_monday">Lunes</string>
     <string name="settings_data">Datos</string>
-    <string name="settings_recovery_hint">Ver tu código o restaurar otro</string>
     <string name="settings_about">Acerca de</string>
     <string name="settings_version">Focus Habit %1$s</string>
     <string name="settings_fonts_credit">Fuentes: Bebas Neue y Roboto (SIL OFL)</string>

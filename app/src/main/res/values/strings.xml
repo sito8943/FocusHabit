@@ -18,23 +18,10 @@
     <string name="calendar_legend_selected">Selected</string>
     <string name="calendar_legend_logged">Logged</string>
     <string name="calendar_legend_today">Today</string>
-    <string name="recovery_title">Recovery code</string>
-    <string name="recovery_description">Save this code. Use it on another device to recover and sync your habits.</string>
-    <string name="recovery_copy">Copy code</string>
-    <string name="recovery_copied">Code copied</string>
-    <string name="recovery_have_code">Already have a code</string>
-    <string name="recovery_restore_label">Restore with code</string>
-    <string name="recovery_use_code">Use code</string>
-    <string name="recovery_show_mine">Show my code</string>
-    <string name="recovery_invalid">Use a valid 4-character code (letters and numbers).</string>
-    <string name="recovery_applied">Recovery code applied. Your habits and logs were loaded successfully.</string>
-    <string name="recovery_failed">Could not load data for this code: %1$s</string>
-    <string name="recovery_offline">No connection. Connect to the internet to restore a code.</string>
 
     <string name="sync_now">Sync now</string>
     <string name="sync_offline">Offline. Changes are saved on this phone and will sync later.</string>
     <string name="sync_failed">Could not sync: %1$s. Changes are saved on this phone.</string>
-    <string name="sync_not_configured">Sync is not configured in this build. Changes are saved on this phone.</string>
 
     <string name="common_cancel">Cancel</string>
     <string name="common_delete">Delete</string>
@@ -186,7 +173,6 @@
     <string name="settings_sunday">Sunday</string>
     <string name="settings_monday">Monday</string>
     <string name="settings_data">Data</string>
-    <string name="settings_recovery_hint">See your code or restore another one</string>
     <string name="settings_about">About</string>
     <string name="settings_version">Focus Habit %1$s</string>
     <string name="settings_fonts_credit">Fonts: Bebas Neue and Roboto (SIL OFL)</string>

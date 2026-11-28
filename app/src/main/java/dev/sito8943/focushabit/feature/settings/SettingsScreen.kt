@@ -46,7 +46,6 @@ fun SettingsScreen(
     onLanguage: (AppLanguage) -> Unit,
     onTheme: (ThemeMode) -> Unit,
     onWeekStart: (WeekStart) -> Unit,
-    onRecoveryCode: () -> Unit,
     onCategories: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -109,27 +108,6 @@ fun SettingsScreen(
                 SectionLabel(stringResource(R.string.settings_data))
                 Spacer(Modifier.height(8.dp))
                 SettingsLink(Fa.Tag, stringResource(R.string.categories_title), stringResource(R.string.settings_categories_hint), onCategories)
-                Spacer(Modifier.height(8.dp))
-                Surface(
-                    onClick = onRecoveryCode,
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        FaIcon(Fa.Key, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.tertiary)
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(stringResource(R.string.recovery_title), style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                stringResource(R.string.settings_recovery_hint),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        FaIcon(Fa.ChevronRight, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
             }
 
             FocusCard(Modifier.fillMaxWidth()) {

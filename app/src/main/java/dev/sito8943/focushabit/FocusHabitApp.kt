@@ -17,14 +17,14 @@ class FocusHabitApp : Application() {
         // Encrypted session read before the first frame: the first screen is known.
         container.sessionRepository.restore()
         adoptLegacyInstall()
-        container.syncCoordinator.start()
     }
 
     /**
      * Installs from before accounts (0.2.x and older) already have habits on
      * the phone: they go on as guests instead of landing on the sign-in
      * screen. They can sign in from Settings and their data uploads then.
-     * The recovery-code preference exists in every install that ever started.
+     * The retired recovery-code preference exists in every install that ever
+     * started; it is removed here, so this runs once.
      */
     private fun adoptLegacyInstall() {
         val legacy = getSharedPreferences(LEGACY_PREFS, MODE_PRIVATE)
@@ -33,6 +33,7 @@ class FocusHabitApp : Application() {
         if (session.state.value !is SessionState.Authenticated && !session.loginAnswered()) {
             session.continueAsGuest()
         }
+        legacy.edit().remove(LEGACY_CODE_KEY).apply()
     }
 
     private companion object {

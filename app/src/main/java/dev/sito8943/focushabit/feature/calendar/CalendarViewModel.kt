@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import dev.sito8943.focushabit.core.data.HabitRepository
 import dev.sito8943.focushabit.core.di.DateState
 import dev.sito8943.focushabit.core.model.HabitKind
-import dev.sito8943.focushabit.core.settings.SyncCodeStore
 import java.time.LocalDate
 import java.time.YearMonth
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -13,7 +12,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 
 enum class DayAppearance { Selected, Logged, Today, Normal }
@@ -36,7 +34,6 @@ data class CalendarUiState(
 @OptIn(ExperimentalCoroutinesApi::class)
 class CalendarViewModel(
     repository: HabitRepository,
-    codeStore: SyncCodeStore,
     private val dates: DateState,
 ) : ViewModel() {
 
@@ -44,12 +41,10 @@ class CalendarViewModel(
     private val month = MutableStateFlow(YearMonth.from(dates.selected.value))
 
     val state: StateFlow<CalendarUiState> = combine(
-        codeStore.code.flatMapLatest { code ->
-            // Green = something done. Quit habits log relapses, so they do not count.
-            combine(repository.observeHabits(code), repository.observeLogs(code)) { habits, logs ->
-                val build = habits.filter { it.kind == HabitKind.Build }.mapTo(HashSet()) { it.id }
-                logs.filter { it.habitId in build }.mapTo(HashSet()) { it.date }
-            }
+        // Green = something done. Quit habits log relapses, so they do not count.
+        combine(repository.observeHabits(), repository.observeLogs()) { habits, logs ->
+            val build = habits.filter { it.kind == HabitKind.Build }.mapTo(HashSet()) { it.id }
+            logs.filter { it.habitId in build }.mapTo(HashSet()) { it.date }
         },
         month,
         dates.selected,

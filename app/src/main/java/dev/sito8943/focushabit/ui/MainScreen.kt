@@ -49,15 +49,12 @@ import dev.sito8943.focushabit.core.icons.FaIcon
 import dev.sito8943.focushabit.core.auth.SessionState
 import dev.sito8943.focushabit.core.di.AppContainer
 import dev.sito8943.focushabit.feature.auth.ui.AuthScreen
-import dev.sito8943.focushabit.core.sync.SyncStatus
 import dev.sito8943.focushabit.feature.calendar.CalendarScreen
 import dev.sito8943.focushabit.feature.categories.CategoriesScreen
 import dev.sito8943.focushabit.feature.form.HabitFormScreen
-import dev.sito8943.focushabit.feature.recovery.RecoveryViewModel
 import dev.sito8943.focushabit.feature.settings.SettingsScreen
 import androidx.activity.compose.LocalActivity
 import dev.sito8943.focushabit.feature.habit.HabitDetailScreen
-import dev.sito8943.focushabit.feature.recovery.RecoverySheet
 import dev.sito8943.focushabit.feature.today.TodayScreen
 import dev.sito8943.focushabit.ui.patterns.TitleText
 
@@ -78,7 +75,6 @@ fun MainScreen(container: AppContainer) {
     /** Opened from Settings: back closes it. On first launch back leaves the app. */
     var authFromSettings by rememberSaveable { mutableStateOf(false) }
     var tab by rememberSaveable { mutableStateOf(Tab.Today) }
-    var showRecovery by rememberSaveable { mutableStateOf(false) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
     /** Over whatever opened it (Settings or the habit form), which stays below. */
     var showCategories by rememberSaveable { mutableStateOf(false) }
@@ -102,12 +98,9 @@ fun MainScreen(container: AppContainer) {
 
     val today = viewModel { container.createTodayViewModel() }
     val calendar = viewModel { container.createCalendarViewModel() }
-    val recovery = viewModel { container.createRecoveryViewModel() }
-    val syncStatus by container.syncCoordinator.status.collectAsStateWithLifecycle()
 
     LifecycleResumeEffect(Unit) {
         container.dates.onResume()
-        container.syncCoordinator.refresh()
         onPauseOrDispose { }
     }
 
@@ -138,10 +131,8 @@ fun MainScreen(container: AppContainer) {
         SettingsRoute(
             container,
             onClose = { showSettings = false },
-            onRecoveryCode = { showRecovery = true },
             onCategories = { showCategories = true },
         )
-        RecoveryHost(showRecovery, recovery) { showRecovery = false }
         return
     }
     form?.let { target ->
@@ -174,7 +165,6 @@ fun MainScreen(container: AppContainer) {
                     }
                 },
                 actions = {
-                    SyncButton(syncStatus) { container.syncCoordinator.refresh() }
                     IconButton(onClick = { showSettings = true }) {
                         FaIcon(Fa.Settings, contentDescription = stringResource(R.string.settings_title), Modifier.size(22.dp))
                     }
@@ -217,7 +207,6 @@ fun MainScreen(container: AppContainer) {
                 .consumeWindowInsets(padding)
                 .imePadding(),
         ) {
-            SyncBanner(syncStatus)
             when (tab) {
                 Tab.Today -> {
                     val state by today.state.collectAsStateWithLifecycle()
@@ -248,15 +237,12 @@ fun MainScreen(container: AppContainer) {
             }
         }
     }
-
-    RecoveryHost(showRecovery, recovery) { showRecovery = false }
 }
 
 @Composable
 private fun SettingsRoute(
     container: AppContainer,
     onClose: () -> Unit,
-    onRecoveryCode: () -> Unit,
     onCategories: () -> Unit,
 ) {
     val settings = container.settings
@@ -278,7 +264,6 @@ private fun SettingsRoute(
             },
             onTheme = settings::setTheme,
             onWeekStart = settings::setWeekStart,
-            onRecoveryCode = onRecoveryCode,
             onCategories = onCategories,
             onBack = onClose,
             modifier = Modifier.safeDrawingPadding(),
@@ -331,25 +316,6 @@ private fun CategoriesRoute(container: AppContainer, onClose: () -> Unit, onCrea
             onAddPrefab = vm::addPrefab,
             onBack = onClose,
             modifier = Modifier.safeDrawingPadding().imePadding(),
-        )
-    }
-}
-
-@Composable
-private fun RecoveryHost(show: Boolean, recovery: RecoveryViewModel, onClose: () -> Unit) {
-    if (show) {
-        val code by recovery.code.collectAsStateWithLifecycle()
-        val state by recovery.state.collectAsStateWithLifecycle()
-        RecoverySheet(
-            code = code,
-            state = state,
-            onInput = recovery::onInput,
-            onApply = recovery::apply,
-            onShowRestore = recovery::showRestore,
-            onDismiss = {
-                onClose()
-                recovery.reset()
-            },
         )
     }
 }
@@ -423,43 +389,6 @@ private fun HabitDetailRoute(container: AppContainer, habitId: Long, onClose: ()
             onDelete = { detail.delete(onClose) },
             onEdit = onEdit,
             modifier = Modifier.safeDrawingPadding(),
-        )
-    }
-}
-
-@Composable
-private fun SyncButton(status: SyncStatus, onClick: () -> Unit) {
-    if (status == SyncStatus.NotConfigured) return
-    IconButton(onClick = onClick, enabled = status != SyncStatus.Syncing) {
-        if (status == SyncStatus.Syncing) {
-            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-        } else {
-            FaIcon(Fa.Sync, contentDescription = stringResource(R.string.sync_now))
-        }
-    }
-}
-
-/** Only when something is wrong. Offline is not an error: changes stay on the phone. */
-@Composable
-private fun SyncBanner(status: SyncStatus) {
-    val text = when (status) {
-        is SyncStatus.Failed ->
-            if (status.offline) stringResource(R.string.sync_offline)
-            else stringResource(R.string.sync_failed, status.message)
-        // Local-only build: nothing to warn about, data lives on the phone by design.
-        else -> return
-    }
-    // Informational, not an error: data is safe on the phone.
-    val offline = status == SyncStatus.NotConfigured || (status is SyncStatus.Failed && status.offline)
-    Surface(
-        color = if (offline) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = if (offline) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSecondaryContainer,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Text(
-            text,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            style = MaterialTheme.typography.bodySmall,
         )
     }
 }

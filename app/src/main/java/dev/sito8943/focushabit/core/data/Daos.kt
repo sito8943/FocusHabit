@@ -24,17 +24,11 @@ private const val PENDING_COUNT = """
 @Dao
 interface HabitDao {
 
-    @Query(
-        "SELECT * FROM habits WHERE code = :code AND deleted_at IS NULL ORDER BY created_at, id",
-    )
-    fun observeActive(code: String): Flow<List<HabitEntity>>
+    @Query("SELECT * FROM habits WHERE deleted_at IS NULL ORDER BY created_at, id")
+    fun observeActive(): Flow<List<HabitEntity>>
 
     @Query("SELECT * FROM habits WHERE id = :id")
     suspend fun get(id: Long): HabitEntity?
-
-    /** Including soft-deleted rows: the pull needs to see them to avoid resurrecting them. */
-    @Query("SELECT * FROM habits WHERE code = :code")
-    suspend fun allForCode(code: String): List<HabitEntity>
 
     @Query("SELECT * FROM habits WHERE remote_id IS NULL AND deleted_at IS NULL ORDER BY id")
     suspend fun pendingCreates(): List<HabitEntity>
@@ -71,8 +65,8 @@ interface HabitDao {
 @Dao
 interface CategoryDao {
 
-    @Query("SELECT * FROM categories WHERE code = :code ORDER BY name COLLATE NOCASE, id")
-    fun observe(code: String): Flow<List<CategoryEntity>>
+    @Query("SELECT * FROM categories ORDER BY name COLLATE NOCASE, id")
+    fun observe(): Flow<List<CategoryEntity>>
 
     @Query("SELECT * FROM categories WHERE id = :id")
     suspend fun get(id: Long): CategoryEntity?
@@ -98,22 +92,19 @@ data class PendingLog(
 @Dao
 interface HabitLogDao {
 
-    /** Days done for the visible habits of a code. */
+    /** Days done for the visible habits. */
     @Query(
         """
         SELECT l.* FROM habit_logs l JOIN habits h ON h.id = l.habit_id
-        WHERE h.code = :code AND h.deleted_at IS NULL AND l.deleted_at IS NULL
+        WHERE h.deleted_at IS NULL AND l.deleted_at IS NULL
         """,
     )
-    fun observeActive(code: String): Flow<List<HabitLogEntity>>
+    fun observeActive(): Flow<List<HabitLogEntity>>
 
     @Query(
         "SELECT * FROM habit_logs WHERE habit_id = :habitId AND log_date = :date AND deleted_at IS NULL",
     )
     suspend fun activeOn(habitId: Long, date: String): List<HabitLogEntity>
-
-    @Query("SELECT l.* FROM habit_logs l JOIN habits h ON h.id = l.habit_id WHERE h.code = :code")
-    suspend fun allForCode(code: String): List<HabitLogEntity>
 
     @Query(
         """
