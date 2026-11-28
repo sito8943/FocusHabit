@@ -10,11 +10,13 @@ import dev.sito8943.kit.auth.AuthViewModel
 import dev.sito8943.kit.auth.AuthApi
 import dev.sito8943.focushabit.core.data.FocusHabitDatabase
 import dev.sito8943.focushabit.core.data.HabitRepository
-import dev.sito8943.focushabit.core.data.VersionClock
+import dev.sito8943.kit.sync.VersionClock
 import dev.sito8943.focushabit.core.settings.SyncPreferences
-import dev.sito8943.focushabit.core.sync.AccountGuard
+import dev.sito8943.focushabit.core.sync.SyncResult
+import dev.sito8943.focushabit.core.sync.habitsAccountGuard
+import dev.sito8943.focushabit.core.sync.pendingChanges
 import dev.sito8943.focushabit.core.sync.HabitsApi
-import dev.sito8943.focushabit.core.sync.SyncCoordinator
+import dev.sito8943.kit.sync.SyncCoordinator
 import dev.sito8943.focushabit.core.sync.SyncEngine
 import dev.sito8943.focushabit.core.sync.SyncPull
 import dev.sito8943.focushabit.core.sync.SyncPush
@@ -113,17 +115,22 @@ class AppContainer(context: Context) {
 
     private val habitsApi by lazy { HabitsApi(habitsClient) }
 
-    val syncCoordinator: SyncCoordinator by lazy {
+    private val syncEngine by lazy {
+        SyncEngine(
+            push = SyncPush(database, habitsApi),
+            pull = SyncPull(database, habitsApi, syncPreferences),
+            state = syncPreferences,
+        )
+    }
+
+    /** SitoKit decides when to sync; [syncEngine] how. */
+    val syncCoordinator: SyncCoordinator<SyncResult> by lazy {
         SyncCoordinator(
-            engine = SyncEngine(
-                push = SyncPush(database, habitsApi),
-                pull = SyncPull(database, habitsApi, syncPreferences),
-                state = syncPreferences,
-            ),
-            pendingStats = database.sync().observePendingStats(),
-            sessionState = sessionRepository.state,
+            sync = syncEngine::sync,
+            pendingChanges = database.pendingChanges(),
+            userId = sessionRepository.userId,
             scope = applicationScope,
-            accountGuard = AccountGuard(database, syncPreferences),
+            accountGuard = habitsAccountGuard(database, syncPreferences),
         )
     }
 
@@ -132,7 +139,7 @@ class AppContainer(context: Context) {
     fun createSettingsViewModel() = SettingsViewModel(
         session = sessionRepository,
         syncCoordinator = syncCoordinator,
-        pendingStats = database.sync().observePendingStats(),
+        pendingChanges = database.pendingChanges(),
         lastSyncAt = syncPreferences.lastSyncAt,
         authApi = authApi,
     )

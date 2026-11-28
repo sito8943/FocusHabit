@@ -3,58 +3,60 @@ package dev.sito8943.focushabit.core.sync
 import androidx.room.withTransaction
 import dev.sito8943.focushabit.core.data.FocusHabitDatabase
 import dev.sito8943.focushabit.core.data.newClientId
+import dev.sito8943.kit.sync.AccountData
+import dev.sito8943.kit.sync.AccountGuard
+import dev.sito8943.kit.sync.DataOwnerStore
+import dev.sito8943.kit.sync.PendingChanges
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 /**
- * Keeps one account's habits out of another's when accounts change on the
- * same phone (from SitoNotas).
- *
- * The owner of the synced rows is stored. Rows created without an account go
- * to the first account that signs in. If **another** account signs in:
- * - with nothing pending, the previous account's rows are removed here (they
- *   stay on the server) and the new one downloads its own from scratch;
- * - with unsynced changes, nothing is touched until she decides in a dialog:
- *   upload them to the new account or discard them ([resolve]).
- *
- * `SyncCoordinator` calls it inside its mutex, never during a pass.
+ * SitoKit's [AccountGuard] for this database: keeps one account's habits out
+ * of another's when accounts change on the same phone. The rules (first
+ * account adopts guest rows, another account with pending changes waits for
+ * a decision) live in the kit; this is what they mean in Room.
  */
-class AccountGuard(
+fun habitsAccountGuard(database: FocusHabitDatabase, state: SyncStateStore): AccountGuard =
+    AccountGuard(owner = state.asDataOwnerStore(), data = HabitsAccountData(database, state))
+
+/** What the sync coordinator watches: pending rows and their newest `local_version`. */
+fun FocusHabitDatabase.pendingChanges(): Flow<PendingChanges> =
+    sync().observePendingStats().map { PendingChanges(it.count, it.version) }
+
+/** `data_owner` stays where it always was (SyncPreferences, key `data_owner`). */
+private fun SyncStateStore.asDataOwnerStore() = object : DataOwnerStore {
+    override suspend fun dataOwner(): Long? = this@asDataOwnerStore.dataOwner()
+
+    override suspend fun setDataOwner(userId: Long) = this@asDataOwnerStore.setDataOwner(userId)
+}
+
+class HabitsAccountData(
     private val database: FocusHabitDatabase,
     private val state: SyncStateStore,
-) {
+) : AccountData {
 
-    /** @return pending changes of the previous account waiting for a decision; 0 = go on. */
-    suspend fun check(userId: Long): Int {
-        val owner = state.dataOwner()
-        if (owner == null) {
-            state.setDataOwner(userId)
-            return 0
-        }
-        if (owner == userId) return 0
-        val pending = database.sync().pendingCount()
-        if (pending > 0) return pending
-        switchTo(userId, owner) { wipe(keepHabits = emptySet(), keepCategories = emptySet()) }
-        return 0
+    override suspend fun pendingCount(): Int = database.sync().pendingCount()
+
+    override suspend fun inTransaction(block: suspend () -> Unit) {
+        database.withTransaction { block() }
     }
+
+    override suspend fun dropPreviousAccount() = wipe(keepHabits = emptySet(), keepCategories = emptySet())
+
+    override suspend fun discardAll() {
+        database.logs().deleteAll()
+        database.habits().deleteAll()
+        database.categories().deleteAll()
+    }
+
+    override suspend fun clearCursors(userId: Long) = state.clearCursors(userId)
 
     /**
-     * The dialog's answer. [upload]: the pending changes become creates in the
-     * new account, with the habits and categories they need (a pending log
-     * needs its habit, a habit its category); the rest of the old account goes.
-     * Otherwise everything here goes.
+     * The pending changes become creates in the new account, with the habits
+     * and categories they need (a pending log needs its habit, a habit its
+     * category); the rest of the old account goes.
      */
-    suspend fun resolve(userId: Long, upload: Boolean) {
-        val owner = state.dataOwner() ?: return state.setDataOwner(userId)
-        if (owner == userId) return
-        switchTo(userId, owner) {
-            if (upload) adoptPending() else {
-                database.logs().deleteAll()
-                database.habits().deleteAll()
-                database.categories().deleteAll()
-            }
-        }
-    }
-
-    private suspend fun adoptPending() {
+    override suspend fun adoptPending() {
         val habits = database.habits().getAll().filter { it.deletedAt == null }
         val logs = database.logs().getAll().filter { it.deletedAt == null }
         val categories = database.categories().getAll().filter { it.deletedAt == null }
@@ -89,12 +91,5 @@ class AccountGuard(
         logs.deleteByIds(logs.getAll().filter { it.habitId !in keepHabits || it.deletedAt != null }.map { it.id })
         habits.deleteByIds(habits.getAll().filter { it.id !in keepHabits || it.deletedAt != null }.map { it.id })
         categories.deleteByIds(categories.getAll().filter { it.id !in keepCategories || it.deletedAt != null }.map { it.id })
-    }
-
-    private suspend fun switchTo(userId: Long, previous: Long, change: suspend () -> Unit) {
-        database.withTransaction { change() }
-        state.clearCursors(previous)
-        state.clearCursors(userId)
-        state.setDataOwner(userId)
     }
 }

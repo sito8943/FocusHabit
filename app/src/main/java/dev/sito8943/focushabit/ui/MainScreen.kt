@@ -49,7 +49,7 @@ import dev.sito8943.focushabit.core.icons.Fa
 import dev.sito8943.focushabit.core.icons.FaIcon
 import dev.sito8943.kit.auth.SessionState
 import dev.sito8943.focushabit.core.di.AppContainer
-import dev.sito8943.focushabit.core.sync.SyncStatus
+import dev.sito8943.kit.sync.SyncStatus
 import dev.sito8943.kit.ui.auth.AuthScreen
 import dev.sito8943.focushabit.feature.calendar.CalendarScreen
 import dev.sito8943.focushabit.feature.categories.CategoriesScreen

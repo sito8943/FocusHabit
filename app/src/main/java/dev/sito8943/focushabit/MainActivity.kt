@@ -13,7 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.sito8943.focushabit.core.settings.AppSettings
 import dev.sito8943.focushabit.core.settings.ThemeMode
-import dev.sito8943.focushabit.feature.sync.AccountSwitchDialog
+import dev.sito8943.kit.ui.sync.AccountSwitchDialog
 import dev.sito8943.focushabit.ui.MainScreen
 import dev.sito8943.focushabit.ui.theme.FocusHabitTheme
 

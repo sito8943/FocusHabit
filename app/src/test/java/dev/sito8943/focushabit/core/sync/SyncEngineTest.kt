@@ -2,9 +2,9 @@ package dev.sito8943.focushabit.core.sync
 
 import dev.sito8943.focushabit.core.data.FocusHabitDatabase
 import dev.sito8943.focushabit.core.data.HabitRepository
-import dev.sito8943.focushabit.core.data.VersionClock
 import dev.sito8943.focushabit.core.model.Category
 import dev.sito8943.focushabit.core.model.Habit
+import dev.sito8943.kit.sync.VersionClock
 import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.After

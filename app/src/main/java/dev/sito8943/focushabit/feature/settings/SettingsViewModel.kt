@@ -4,9 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.sito8943.kit.auth.SessionRepository
 import dev.sito8943.kit.auth.SessionState
-import dev.sito8943.focushabit.core.data.PendingStats
-import dev.sito8943.focushabit.core.sync.SyncCoordinator
-import dev.sito8943.focushabit.core.sync.SyncStatus
+import dev.sito8943.focushabit.core.sync.SyncResult
+import dev.sito8943.kit.sync.PendingChanges
+import dev.sito8943.kit.sync.SyncCoordinator
+import dev.sito8943.kit.sync.SyncStatus
 import dev.sito8943.kit.auth.AuthApi
 import dev.sito8943.kit.auth.PasswordChange
 import dev.sito8943.kit.auth.PasswordFormState
@@ -28,8 +29,8 @@ data class AccountUiState(
 
 class SettingsViewModel(
     private val session: SessionRepository,
-    private val syncCoordinator: SyncCoordinator,
-    pendingStats: Flow<PendingStats>,
+    private val syncCoordinator: SyncCoordinator<SyncResult>,
+    pendingChanges: Flow<PendingChanges>,
     lastSyncAt: Flow<Long?>,
     private val authApi: AuthApi,
 ) : ViewModel() {
@@ -38,7 +39,7 @@ class SettingsViewModel(
         session.state,
         syncCoordinator.status,
         lastSyncAt,
-        pendingStats,
+        pendingChanges,
     ) { sessionState, status, lastSync, pending ->
         AccountUiState(
             email = (sessionState as? SessionState.Authenticated)?.session?.let { it.email.ifBlank { it.username } },

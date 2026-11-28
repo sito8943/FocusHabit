@@ -13,7 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.input.ImeAction
-import dev.sito8943.focushabit.core.sync.SyncStatus
+import dev.sito8943.kit.sync.SyncStatus
 import dev.sito8943.kit.auth.PasswordError
 import dev.sito8943.kit.auth.PasswordFormState
 import dev.sito8943.focushabit.ui.patterns.AccountField
