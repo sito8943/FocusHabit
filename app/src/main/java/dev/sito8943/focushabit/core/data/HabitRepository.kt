@@ -16,9 +16,14 @@ import kotlinx.coroutines.flow.map
 /**
  * The only door to Room for the UI. Every write is local and instant; the
  * sync coordinator notices the pending rows and pushes them on its own.
+ *
+ * Every write bumps `local_version` (and `dirty` for edits). Deletes are
+ * soft: the row stays until the server knows, and a create still in flight
+ * can find it when its id comes back.
  */
 class HabitRepository(
     private val database: FocusHabitDatabase,
+    private val versions: VersionClock = VersionClock(),
     private val now: () -> Instant = Instant::now,
 ) {
 
@@ -34,15 +39,16 @@ class HabitRepository(
 
     /** New category when [Category.id] is 0, otherwise an edit. Returns its id. */
     suspend fun saveCategory(category: Category): Long {
+        val at = now().toString()
         if (category.id == 0L) {
             return categories.insert(
                 CategoryEntity(
-                    code = "",
                     name = category.name,
                     color = category.color,
                     icon = category.icon,
                     prefabKey = keepPrefabKey(category.prefabKey, category.name),
-                    createdAt = now().toString(),
+                    createdAt = at,
+                    localVersion = versions.next(),
                 ),
             )
         }
@@ -54,6 +60,9 @@ class HabitRepository(
                 icon = category.icon,
                 // A rename to anything but the suggestion's name (in either language) makes it a plain name.
                 prefabKey = keepPrefabKey(current.prefabKey, category.name),
+                updatedAt = at,
+                dirty = true,
+                localVersion = versions.next(),
             ),
         )
         return category.id
@@ -61,8 +70,9 @@ class HabitRepository(
 
     /** Its habits stay, without a category. */
     suspend fun deleteCategory(id: Long) = database.withTransaction {
-        habits.clearCategory(id)
-        categories.delete(id)
+        val at = now().toString()
+        habits.clearCategory(id, at, versions.next())
+        categories.softDelete(id, at, versions.next())
     }
 
     suspend fun getHabit(id: Long): Habit? = habits.get(id)?.takeIf { it.deletedAt == null }?.toModel()
@@ -78,13 +88,14 @@ class HabitRepository(
     suspend fun saveHabit(id: Long?, draft: Habit) {
         val (frequency, frequencyValue) =
             (if (draft.kind == HabitKind.Quit) Frequency.Daily else draft.frequency).storage
+        val at = now().toString()
         if (id == null) {
             habits.insert(
                 HabitEntity(
-                    code = "",
                     name = draft.name,
                     color = draft.color,
-                    createdAt = now().toString(),
+                    createdAt = at,
+                    localVersion = versions.next(),
                     icon = draft.icon,
                     kind = draft.kind.storage,
                     frequency = frequency,
@@ -108,36 +119,39 @@ class HabitRepository(
                     goal = draft.goal,
                     time = draft.time?.toStorage(),
                     categoryId = draft.categoryId,
+                    updatedAt = at,
+                    dirty = true,
+                    localVersion = versions.next(),
                 ),
             )
         }
     }
 
-    /**
-     * Never pushed: gone for real. Already on the server: hidden now, soft
-     * deleted there (habit and its logs) by the next sync.
-     */
+    /** Hidden now, soft deleted on the server (habit and its logs) by the next sync. */
     suspend fun deleteHabit(habitId: Long) = database.withTransaction {
-        val habit = habits.get(habitId) ?: return@withTransaction
-        if (habit.remoteId == null) {
-            habits.delete(habit.id)
-        } else {
-            logs.deleteUnsyncedOf(habit.id)
-            habits.markDeleted(habit.id, now().toString())
-        }
+        val at = now().toString()
+        logs.softDeleteOf(habitId, at)
+        habits.softDelete(habitId, at, versions.next())
     }
 
-    /** Marks [date] as done, or undone if it already was (every duplicate included). */
+    /**
+     * Marks [date] as done, or undone if it already was (every duplicate
+     * included). Marking a day unmarked before restores that row: the server
+     * keeps one per habit and day.
+     */
     suspend fun toggleLog(habitId: Long, date: LocalDate) = database.withTransaction {
         val day = date.toString()
+        val at = now().toString()
         val active = logs.activeOn(habitId, day)
-        if (active.isEmpty()) {
-            logs.insert(HabitLogEntity(habitId = habitId, logDate = day))
+        if (active.isNotEmpty()) {
+            active.forEach { logs.softDelete(it.id, at, versions.next()) }
+            return@withTransaction
+        }
+        val unmarked = logs.deletedOn(habitId, day)
+        if (unmarked != null) {
+            logs.restore(unmarked.id, at, versions.next())
         } else {
-            val at = now().toString()
-            active.forEach { log ->
-                if (log.remoteId == null) logs.delete(log.id) else logs.markDeleted(log.id, at)
-            }
+            logs.insert(HabitLogEntity(habitId = habitId, logDate = day, updatedAt = at, localVersion = versions.next()))
         }
     }
 }
