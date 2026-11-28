@@ -1,6 +1,6 @@
 package dev.sito8943.focushabit.core.sync
 
-import dev.sito8943.focushabit.core.auth.SessionState
+import dev.sito8943.kit.auth.SessionState
 import dev.sito8943.focushabit.core.data.PendingStats
 import dev.sito8943.kit.network.NetworkException
 import kotlinx.coroutines.CancellationException

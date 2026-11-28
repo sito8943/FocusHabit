@@ -177,36 +177,17 @@
     <string name="settings_version">Focus Habit %1$s</string>
     <string name="settings_fonts_credit">Fonts: Bebas Neue and Roboto (SIL OFL)</string>
 
-    <!-- Account (sito-auth) -->
-    <string name="auth_sign_in_title">Sign in</string>
-    <string name="auth_sign_in_subtitle">Use your Sito account to sync your habits</string>
-    <string name="auth_sign_up_title">Create account</string>
-    <string name="auth_sign_up_subtitle">One Sito account for Focus Habit, Sito Notas and Sito Wallet</string>
-    <string name="auth_email">Email</string>
-    <string name="auth_password">Password</string>
-    <string name="auth_confirm_password">Repeat password</string>
+    <!-- Account (sito-auth): SitoKit screen, wording for habits (overrides kit_*) -->
+    <string name="kit_auth_sign_in_subtitle">Use your Sito account to sync your habits</string>
+    <string name="kit_auth_sign_up_subtitle">One Sito account for Focus Habit, Sito Notas and Sito Wallet</string>
     <string name="auth_show_password">Show password</string>
     <string name="auth_hide_password">Hide password</string>
     <string name="auth_sign_in">Sign in</string>
-    <string name="auth_sign_up">Create account</string>
-    <string name="auth_to_sign_up">No account? Create one</string>
-    <string name="auth_to_sign_in">Already have an account? Sign in</string>
-    <string name="auth_forgot_password">Forgot my password</string>
-    <string name="auth_continue_without_account">Continue without an account</string>
-    <string name="auth_local_first_hint">Without an account your habits stay on this phone only.</string>
-    <string name="auth_reset_sent">If the account exists, we sent you an email to change the password.</string>
-    <string name="auth_error_email_invalid">Enter a valid email address</string>
+    <string name="kit_auth_local_first_hint">Without an account your habits stay on this phone only.</string>
     <string name="auth_error_password_required">Enter your password</string>
     <string name="auth_error_password_too_short">At least 6 characters</string>
     <string name="auth_error_passwords_differ">Passwords do not match</string>
-    <string name="auth_error_invalid_credentials">Wrong email or password</string>
-    <string name="auth_error_account_not_found">No account found for that email</string>
-    <string name="auth_error_invalid_input">The server rejected those details</string>
     <string name="auth_error_network">Could not reach the server. Check your connection.</string>
-    <string name="auth_error_email_taken">There is already an account with that email</string>
-    <string name="auth_error_sign_up_disabled">New accounts are not open right now</string>
-    <string name="auth_error_too_many">Too many attempts. Wait a moment and try again.</string>
-    <string name="auth_error_unknown">Something went wrong. Try again.</string>
 
     <!-- Sync -->
     <string name="account_switch_title">Changes from another account</string>

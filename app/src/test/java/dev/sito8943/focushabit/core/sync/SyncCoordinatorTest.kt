@@ -1,7 +1,7 @@
 package dev.sito8943.focushabit.core.sync
 
-import dev.sito8943.focushabit.core.auth.AuthSession
-import dev.sito8943.focushabit.core.auth.SessionState
+import dev.sito8943.kit.auth.AuthSession
+import dev.sito8943.kit.auth.SessionState
 import dev.sito8943.focushabit.core.data.FocusHabitDatabase
 import dev.sito8943.focushabit.core.data.HabitRepository
 import dev.sito8943.focushabit.core.data.VersionClock

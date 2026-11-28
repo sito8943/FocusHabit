@@ -1,7 +1,7 @@
 package dev.sito8943.focushabit
 
 import android.app.Application
-import dev.sito8943.focushabit.core.auth.SessionState
+import dev.sito8943.kit.auth.SessionState
 import dev.sito8943.focushabit.core.di.AppContainer
 import dev.sito8943.focushabit.core.icons.FaIcons
 
