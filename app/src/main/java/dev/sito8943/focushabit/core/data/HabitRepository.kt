@@ -103,6 +103,7 @@ class HabitRepository(
                     frequencyValue = frequencyValue,
                     goal = draft.goal,
                     startDate = LocalDate.now().toString(),
+                    endDate = draft.endDate?.toString(),
                     time = draft.time?.toStorage(),
                     categoryId = draft.categoryId,
                 ),
@@ -118,6 +119,7 @@ class HabitRepository(
                     frequency = frequency,
                     frequencyValue = frequencyValue,
                     goal = draft.goal,
+                    endDate = draft.endDate?.toString(),
                     time = draft.time?.toStorage(),
                     categoryId = draft.categoryId,
                     updatedAt = at,
@@ -167,6 +169,7 @@ private fun HabitEntity.toModel() = Habit(
     goal = goal,
     startDate = runCatching { LocalDate.parse(startDate) }
         .getOrElse { runCatching { LocalDate.parse(createdAt.take(10)) }.getOrDefault(LocalDate.MIN) },
+    endDate = endDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
     time = time?.let { runCatching { LocalTime.parse(it) }.getOrNull() },
     categoryId = categoryId,
 )

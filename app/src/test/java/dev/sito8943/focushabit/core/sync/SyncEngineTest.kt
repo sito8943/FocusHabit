@@ -202,7 +202,7 @@ class SyncEngineTest {
         // by creating it on the server with the local client id.
         val local = database.habits().getAll().single()
         server.createHabits(
-            listOf(HabitBody(null, local.clientId, local.name, local.color, null, "build", "daily", 1, null, "2026-11-28", null, null)),
+            listOf(HabitBody(null, local.clientId, local.name, local.color, null, "build", "daily", 1, null, "2026-11-28", null, null, null)),
         )
         server.failOn = emptyMap()
 

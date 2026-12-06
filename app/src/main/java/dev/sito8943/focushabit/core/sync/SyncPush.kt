@@ -273,6 +273,7 @@ class SyncPush(
         goal = goal?.takeIf { it > 0 },
         // Rows from before start dates (migration 1 -> 2 filled them) fall back to the creation day.
         startDate = startDate.ifBlank { createdAt.take(10) },
+        endDate = endDate,
         time = time,
         categoryId = categoryRemoteId,
     )

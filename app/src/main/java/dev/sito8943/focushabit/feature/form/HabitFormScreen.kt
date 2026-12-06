@@ -23,6 +23,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -31,10 +33,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -70,6 +74,7 @@ import dev.sito8943.focushabit.ui.patterns.label
 import dev.sito8943.focushabit.ui.patterns.TitleText
 import dev.sito8943.focushabit.ui.theme.FocusColors
 import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -197,6 +202,8 @@ fun HabitFormScreen(
             }
 
             TimeCard(state.time) { time -> onChange { it.copy(time = time) } }
+
+            EndDateCard(state.endDate, state.startDate) { end -> onChange { it.copy(endDate = end) } }
         }
     }
 }
@@ -249,6 +256,71 @@ private fun TimeCard(time: LocalTime?, onTime: (LocalTime?) -> Unit) {
     }
 }
 
+/** Optional last day: a switch, the chosen day and a date picker from the start day on. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EndDateCard(end: LocalDate?, start: LocalDate, onEnd: (LocalDate?) -> Unit) {
+    var picking by rememberSaveable { mutableStateOf(false) }
+    FocusCard(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                SectionLabel(stringResource(R.string.form_end_date))
+                Text(
+                    stringResource(R.string.form_end_date_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(
+                checked = end != null,
+                onCheckedChange = { on -> if (on) picking = true else onEnd(null) },
+            )
+        }
+        AnimatedVisibility(end != null) {
+            TextButton(onClick = { picking = true }, modifier = Modifier.padding(top = 4.dp)) {
+                Text(
+                    end?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)).orEmpty(),
+                    style = MaterialTheme.typography.titleLarge,
+                )
+            }
+        }
+        if (end != null && end < start) {
+            Text(
+                stringResource(R.string.form_end_date_before_start),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+    }
+    if (picking) {
+        val first = start.toEpochDay() * MILLIS_PER_DAY
+        val picker = rememberDatePickerState(
+            initialSelectedDateMillis = (end ?: maxOf(start, LocalDate.now()).plusMonths(1)).toEpochDay() * MILLIS_PER_DAY,
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis >= first
+                override fun isSelectableYear(year: Int) = year >= start.year
+            },
+        )
+        DatePickerDialog(
+            onDismissRequest = { picking = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        picker.selectedDateMillis?.let { onEnd(LocalDate.ofEpochDay(Math.floorDiv(it, MILLIS_PER_DAY))) }
+                        picking = false
+                    },
+                    enabled = picker.selectedDateMillis != null,
+                ) { Text(stringResource(android.R.string.ok)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { picking = false }) { Text(stringResource(android.R.string.cancel)) }
+            },
+        ) { DatePicker(picker) }
+    }
+}
+
+private const val MILLIS_PER_DAY = 86_400_000L
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FrequencyCard(state: HabitFormState, onChange: ((HabitFormState) -> HabitFormState) -> Unit) {
@@ -267,6 +339,7 @@ private fun FrequencyCard(state: HabitFormState, onChange: ((HabitFormState) -> 
                                 when (type) {
                                     FrequencyType.Daily -> R.string.freq_daily
                                     FrequencyType.Weekdays -> R.string.freq_weekdays
+                                    FrequencyType.MinOfDays -> R.string.freq_min_of_days
                                     FrequencyType.EveryNDays -> R.string.freq_every_n_days
                                     FrequencyType.PerWeek -> R.string.freq_per_week
                                     FrequencyType.PerMonth -> R.string.freq_per_month
@@ -280,27 +353,15 @@ private fun FrequencyCard(state: HabitFormState, onChange: ((HabitFormState) -> 
         Spacer(Modifier.height(8.dp))
         when (state.frequencyType) {
             FrequencyType.Daily -> Unit
-            FrequencyType.Weekdays -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                DayOfWeek.entries.forEach { day ->
-                    val on = day in state.weekdays
-                    Box(
-                        Modifier
-                            .weight(1f)
-                            .height(40.dp)
-                            .clip(CircleShape)
-                            .background(if (on) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.surfaceVariant)
-                            .clickable(role = Role.Checkbox) {
-                                onChange { it.copy(weekdays = if (on) it.weekdays - day else it.weekdays + day) }
-                            },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            day.getDisplayName(TextStyle.NARROW_STANDALONE, locale),
-                            color = if (on) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                }
+            FrequencyType.Weekdays -> WeekdayPicker(state.weekdays, locale, onChange)
+            FrequencyType.MinOfDays -> Column {
+                WeekdayPicker(state.weekdays, locale, onChange)
+                val max = state.weekdays.size.coerceAtLeast(1)
+                Stepper(
+                    state.minTimes.coerceIn(1, max), 1..max, stringResource(R.string.freq_min_of_days_label),
+                    onValue = { v -> onChange { it.copy(minTimes = v) } },
+                    modifier = Modifier.padding(top = 8.dp),
+                )
             }
             FrequencyType.EveryNDays -> Stepper(
                 state.everyDays, 2..365, stringResource(R.string.freq_every_n_days_label),
@@ -314,6 +375,36 @@ private fun FrequencyCard(state: HabitFormState, onChange: ((HabitFormState) -> 
                 state.perMonth, 1..31, stringResource(R.string.freq_per_month_label),
                 onValue = { v -> onChange { it.copy(perMonth = v) } },
             )
+        }
+    }
+}
+
+@Composable
+private fun WeekdayPicker(
+    selected: Set<DayOfWeek>,
+    locale: Locale,
+    onChange: ((HabitFormState) -> HabitFormState) -> Unit,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        DayOfWeek.entries.forEach { day ->
+            val on = day in selected
+            Box(
+                Modifier
+                    .weight(1f)
+                    .height(40.dp)
+                    .clip(CircleShape)
+                    .background(if (on) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.surfaceVariant)
+                    .clickable(role = Role.Checkbox) {
+                        onChange { it.copy(weekdays = if (on) it.weekdays - day else it.weekdays + day) }
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    day.getDisplayName(TextStyle.NARROW_STANDALONE, locale),
+                    color = if (on) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
         }
     }
 }

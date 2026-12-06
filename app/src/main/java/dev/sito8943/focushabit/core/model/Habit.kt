@@ -29,25 +29,40 @@ sealed interface Frequency {
     /** Any [times] days of each calendar month. */
     data class TimesPerMonth(val times: Int) : Frequency
 
-    /** Stored as two columns: a type and a number (a bitmask, Monday = bit 0, for weekdays). */
+    /** At least [times] of these [days] each week (first day from Settings). */
+    data class MinOfDays(val days: Set<DayOfWeek>, val times: Int) : Frequency
+
+    /**
+     * Stored as two columns: a type and a number. Weekdays: a bitmask, Monday = bit 0.
+     * At least N of some days: that bitmask plus N × 128 (bits 7 and up).
+     */
     val storage: Pair<String, Int>
         get() = when (this) {
             Daily -> "daily" to 1
-            is Weekdays -> "weekdays" to days.fold(0) { mask, day -> mask or (1 shl (day.value - 1)) }
+            is Weekdays -> "weekdays" to mask(days)
             is EveryNDays -> "interval" to days
             is TimesPerWeek -> "week" to times
             is TimesPerMonth -> "month" to times
+            is MinOfDays -> "weekdays_min" to (mask(days) or (times shl DAYS_BITS))
         }
 
     companion object {
         fun from(type: String, value: Int): Frequency = when (type) {
-            "weekdays" -> Weekdays(DayOfWeek.entries.filter { value and (1 shl (it.value - 1)) != 0 }.toSet())
-                .takeIf { it.days.isNotEmpty() } ?: Daily
+            "weekdays" -> Weekdays(days(value)).takeIf { it.days.isNotEmpty() } ?: Daily
+            "weekdays_min" -> days(value).takeIf { it.isNotEmpty() }
+                ?.let { MinOfDays(it, (value shr DAYS_BITS).coerceIn(1, it.size)) } ?: Daily
             "interval" -> EveryNDays(value.coerceAtLeast(1))
             "week" -> TimesPerWeek(value.coerceIn(1, 7))
             "month" -> TimesPerMonth(value.coerceIn(1, 31))
             else -> Daily
         }
+
+        private const val DAYS_BITS = 7
+
+        private fun mask(days: Set<DayOfWeek>): Int = days.fold(0) { mask, day -> mask or (1 shl (day.value - 1)) }
+
+        private fun days(value: Int): Set<DayOfWeek> =
+            DayOfWeek.entries.filter { value and (1 shl (it.value - 1)) != 0 }.toSet()
     }
 }
 
@@ -64,6 +79,8 @@ data class Habit(
     /** Build: done this many times in total. Quit: this many days in a row without it. */
     val goal: Int? = null,
     val startDate: LocalDate = LocalDate.MIN,
+    /** Optional last day it counts (inclusive). Null: no end. */
+    val endDate: LocalDate? = null,
     /** Optional time of day to do it. Only orders and labels the list (no reminder). */
     val time: LocalTime? = null,
     /** Optional [Category] id. Null: none. */

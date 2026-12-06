@@ -193,7 +193,7 @@ class FakeHabitsServer : HabitEndpoints {
     }
 
     private fun HabitBody.toRemote(id: Long, createdAt: String, updatedAt: String) = RemoteHabit(
-        id, clientId, name, color, icon, kind, frequency, frequencyValue, goal, startDate, time,
+        id, clientId, name, color, icon, kind, frequency, frequencyValue, goal, startDate, endDate, time,
         categoryId?.takeIf { categories[it]?.deletedAt == null }, createdAt, updatedAt,
     )
 }

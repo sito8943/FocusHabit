@@ -207,6 +207,7 @@ class SyncPull(
         frequencyValue = frequencyValue,
         goal = goal,
         startDate = startDate,
+        endDate = endDate,
         time = time,
         categoryId = localCategoryId,
     )

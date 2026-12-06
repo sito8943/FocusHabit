@@ -105,6 +105,12 @@
     <string name="freq_every_n_days_label">days between</string>
     <string name="freq_per_week_label">times a week</string>
     <string name="freq_per_month_label">times a month</string>
+    <string name="freq_min_of_days">At least N days</string>
+    <string name="freq_min_of_days_label">or more of these days a week</string>
+    <string name="form_end_date">End date</string>
+    <string name="form_end_date_hint">Optional last day; afterwards it stops counting.</string>
+    <string name="form_end_date_before_start">The end date is before the start.</string>
+    <string name="habit_ended">Ended</string>
     <string name="form_goal">Goal</string>
     <string name="form_goal_hint">Optional target to reach.</string>
     <string name="form_category">Category</string>
