@@ -72,6 +72,7 @@ to this repo). Change the kit and bump every app together (`../SitoKit/README.md
 - Streaks stay alive until the day ends (the web resets to 0 every morning).
 - Deleting a habit soft-deletes its logs first (the web leaves them alive).
 - Account and sync against `servers/habits`; the web is still on Supabase with the 4-character code.
+- Habits can have an optional end date, and an "at least N of these days each week" frequency (`weekdays_min`); the web has neither yet.
 
 ## Credits
 
