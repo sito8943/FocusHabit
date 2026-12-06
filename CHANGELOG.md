@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+- `b99df60` chore: "Focus Habit Dev" launcher label on debug builds
+- `c2040b5` chore: add concise CLAUDE.md and read-deny settings
+- `bc22841` chore: point CLAUDE.md to shared sito skills
+- `910f8d9` feat: habit end date and "at least N of these days" frequency
+- `c20037c` docs: sync contract for endDate and weekdays_min
+
 ## 0.4.0
 
 - `e7ba4c8` build: include SitoKit as a composite build
