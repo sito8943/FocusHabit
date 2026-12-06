@@ -172,6 +172,7 @@ private val FrequencyKind.label: Int
     get() = when (this) {
         FrequencyKind.Daily -> R.string.freq_daily
         FrequencyKind.Weekdays -> R.string.freq_weekdays
+        FrequencyKind.MinOfDays -> R.string.freq_min_of_days
         FrequencyKind.EveryNDays -> R.string.freq_every_n_days
         FrequencyKind.PerWeek -> R.string.freq_per_week
         FrequencyKind.PerMonth -> R.string.freq_per_month

@@ -5,12 +5,13 @@ import dev.sito8943.focushabit.core.model.Frequency
 
 /** Frequency families, for sorting and filtering (quit habits are daily). */
 enum class FrequencyKind {
-    Daily, Weekdays, EveryNDays, PerWeek, PerMonth;
+    Daily, Weekdays, MinOfDays, EveryNDays, PerWeek, PerMonth;
 
     companion object {
         fun of(frequency: Frequency): FrequencyKind = when (frequency) {
             Frequency.Daily -> Daily
             is Frequency.Weekdays -> Weekdays
+            is Frequency.MinOfDays -> MinOfDays
             is Frequency.EveryNDays -> EveryNDays
             is Frequency.TimesPerWeek -> PerWeek
             is Frequency.TimesPerMonth -> PerMonth

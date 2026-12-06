@@ -28,14 +28,24 @@ class HabitSchedule(
     val start: LocalDate =
         listOfNotNull(habit.startDate.takeIf { it != LocalDate.MIN }, logs.minOrNull()).minOrNull() ?: LocalDate.now()
 
+    /** Last day that counts, or null if it never ends. */
+    val end: LocalDate? = habit.endDate
+
     private val frequency = if (habit.kind == HabitKind.Quit) Frequency.Daily else habit.frequency
 
-    val isFlexible: Boolean get() = frequency is Frequency.TimesPerWeek || frequency is Frequency.TimesPerMonth
+    val isFlexible: Boolean
+        get() = frequency is Frequency.TimesPerWeek || frequency is Frequency.TimesPerMonth || frequency is Frequency.MinOfDays
+
+    /** Between the start and the end day (both included). */
+    fun isActive(day: LocalDate): Boolean = day >= start && (end == null || day <= end)
+
+    /** Over: its end day has passed. */
+    fun isEnded(today: LocalDate): Boolean = end != null && today > end
 
     /** Build: logged that day. Quit: no relapse that day. */
     fun isDone(day: LocalDate): Boolean = when (habit.kind) {
         HabitKind.Build -> day in logs
-        HabitKind.Quit -> day >= start && day !in logs
+        HabitKind.Quit -> isActive(day) && day !in logs
     }
 
     /**
@@ -43,7 +53,7 @@ class HabitSchedule(
      * on a given day: they count only on the days they are done.
      */
     fun isDue(day: LocalDate): Boolean {
-        if (day < start) return false
+        if (!isActive(day)) return false
         if (habit.kind == HabitKind.Build && day in logs) return true
         return when (val f = frequency) {
             Frequency.Daily -> true
@@ -52,22 +62,33 @@ class HabitSchedule(
                 val last = logs.filter { it < day }.maxOrNull() ?: return true
                 ChronoUnit.DAYS.between(last, day) >= f.days
             }
-            is Frequency.TimesPerWeek, is Frequency.TimesPerMonth -> false
+            is Frequency.TimesPerWeek, is Frequency.TimesPerMonth, is Frequency.MinOfDays -> false
         }
     }
 
-    /** Worth listing as "for today": due, or a flexible habit whose quota is still open. */
-    fun isOpen(day: LocalDate): Boolean = isDue(day) || (isFlexible && periodProgress(day).let { it!!.done < it.target })
+    /**
+     * Worth listing as "for today": due, or a flexible habit whose quota is
+     * still open (for "at least N of these days", only on those days).
+     */
+    fun isOpen(day: LocalDate): Boolean {
+        if (isDue(day)) return true
+        if (!isFlexible || !isActive(day)) return false
+        val f = frequency
+        if (f is Frequency.MinOfDays && day.dayOfWeek !in f.days) return false
+        return periodProgress(day)!!.let { it.done < it.target }
+    }
 
     /**
      * Next day from [today] on (inclusive) when a build habit is still to be
      * done: due and not logged, or inside a period whose quota is open. Null
-     * for quit habits (every day counts) or if nothing is found within a year.
+     * for quit habits (every day counts), after the end day, or if nothing is
+     * found within a year.
      */
     fun nextDue(today: LocalDate): LocalDate? {
         if (habit.kind == HabitKind.Quit) return null
         return generateSequence(maxOf(today, start)) { it.plusDays(1) }
             .take(NEXT_DUE_LOOKAHEAD)
+            .takeWhile { end == null || it <= end }
             .firstOrNull { it !in logs && isOpen(it) }
     }
 
@@ -75,25 +96,34 @@ class HabitSchedule(
         is Frequency.TimesPerWeek -> PeriodProgress(logs.count { weekOf(it) == weekOf(day) }, f.times, StreakUnit.Weeks)
         is Frequency.TimesPerMonth ->
             PeriodProgress(logs.count { YearMonth.from(it) == YearMonth.from(day) }, f.times, StreakUnit.Months)
+        is Frequency.MinOfDays ->
+            PeriodProgress(logs.count { it.dayOfWeek in f.days && weekOf(it) == weekOf(day) }, f.times, StreakUnit.Weeks)
         else -> null
     }
 
-    fun streak(today: LocalDate): Streak = when (habit.kind) {
-        HabitKind.Quit -> Streak(cleanDays(today), bestClean(today), StreakUnit.Days)
-        HabitKind.Build -> when (val f = frequency) {
-            Frequency.Daily -> Streak(streak(logs, today), bestStreak(logs), StreakUnit.Days)
-            is Frequency.Weekdays -> scheduledDaysStreak(f.days, today)
-            is Frequency.EveryNDays -> intervalStreak(f.days, today)
-            is Frequency.TimesPerWeek -> periodStreak(today, f.times, StreakUnit.Weeks) { weekOf(it) }
-            is Frequency.TimesPerMonth -> periodStreak(today, f.times, StreakUnit.Months) { it.withDayOfMonth(1) }
+    /** Streaks freeze on the end day. */
+    fun streak(today: LocalDate): Streak = lastCounted(today).let { day ->
+        when (habit.kind) {
+            HabitKind.Quit -> Streak(cleanDays(day), bestClean(day), StreakUnit.Days)
+            HabitKind.Build -> when (val f = frequency) {
+                Frequency.Daily -> Streak(streak(logs, day), bestStreak(logs), StreakUnit.Days)
+                is Frequency.Weekdays -> scheduledDaysStreak(f.days, day)
+                is Frequency.EveryNDays -> intervalStreak(f.days, day)
+                is Frequency.TimesPerWeek -> periodStreak(day, f.times, StreakUnit.Weeks) { weekOf(it) }
+                is Frequency.TimesPerMonth -> periodStreak(day, f.times, StreakUnit.Months) { it.withDayOfMonth(1) }
+                is Frequency.MinOfDays ->
+                    periodStreak(day, f.times, StreakUnit.Weeks, counts = { it.dayOfWeek in f.days }) { weekOf(it) }
+            }
         }
     }
 
-    /** Build: times done in total. Quit: current days in a row without a relapse. */
+    /** Build: times done in total. Quit: current days in a row without a relapse (until the end day). */
     fun goalProgress(today: LocalDate): Int = when (habit.kind) {
         HabitKind.Build -> logs.count { it <= today }
-        HabitKind.Quit -> cleanDays(today)
+        HabitKind.Quit -> cleanDays(lastCounted(today))
     }
+
+    private fun lastCounted(today: LocalDate): LocalDate = end?.let { minOf(today, it) } ?: today
 
     fun goalReached(today: LocalDate): Boolean = habit.goal?.let { goalProgress(today) >= it } ?: false
 
@@ -162,9 +192,10 @@ class HabitSchedule(
         today: LocalDate,
         target: Int,
         unit: StreakUnit,
+        counts: (LocalDate) -> Boolean = { true },
         periodOf: (LocalDate) -> LocalDate,
     ): Streak {
-        val counts = logs.filter { it <= today }.groupingBy(periodOf).eachCount()
+        val counts = logs.filter { it <= today && counts(it) }.groupingBy(periodOf).eachCount()
         val step: (LocalDate) -> LocalDate = if (unit == StreakUnit.Weeks) {
             { it.minusWeeks(1) }
         } else {

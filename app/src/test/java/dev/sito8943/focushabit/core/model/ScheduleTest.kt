@@ -17,7 +17,8 @@ class ScheduleTest {
         kind: HabitKind = HabitKind.Build,
         start: LocalDate = d(30),
         goal: Int? = null,
-    ) = Habit(1, "h", "#000000", kind = kind, frequency = frequency, goal = goal, startDate = start)
+        end: LocalDate? = null,
+    ) = Habit(1, "h", "#000000", kind = kind, frequency = frequency, goal = goal, startDate = start, endDate = end)
 
     @Test
     fun `frequency round-trips through storage`() {
@@ -27,6 +28,7 @@ class ScheduleTest {
             Frequency.EveryNDays(3),
             Frequency.TimesPerWeek(2),
             Frequency.TimesPerMonth(5),
+            Frequency.MinOfDays(setOf(DayOfWeek.TUESDAY, DayOfWeek.THURSDAY, DayOfWeek.SATURDAY), 2),
         )
         all.forEach { f -> val (t, v) = f.storage; assertEquals(f, Frequency.from(t, v)) }
     }
@@ -103,5 +105,52 @@ class ScheduleTest {
         val completion = mapOf(d(0) to 0.5f, d(1) to 1f, d(3) to 1f, d(4) to 0.5f)
         assertEquals(2, perfectDaysStreak({ completion[it] }, today))
         assertNull(dayCompletion(emptyList(), today))
+    }
+
+    @Test
+    fun `at least n of some days stores days and times and clamps times to the days`() {
+        val (type, value) = Frequency.MinOfDays(setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY), 2).storage
+        assertEquals("weekdays_min", type)
+        assertEquals(0b101 or (2 shl 7), value)
+        assertEquals(Frequency.MinOfDays(setOf(DayOfWeek.MONDAY), 1), Frequency.from("weekdays_min", 1 or (5 shl 7)))
+        assertEquals(Frequency.Daily, Frequency.from("weekdays_min", 3 shl 7))
+    }
+
+    @Test
+    fun `at least n of some days counts only those days and is open on them while the week is short`() {
+        val mwf = setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY)
+        // This week (Mon 16 – Sun 22): Mon 16 done, Sat 21 done (not one of the days).
+        val s = HabitSchedule(habit(Frequency.MinOfDays(mwf, 2)), setOf(d(6), d(1)))
+        assertTrue(s.isFlexible)
+        assertEquals(PeriodProgress(1, 2, StreakUnit.Weeks), s.periodProgress(today))
+        assertFalse(s.isDue(d(2)))
+        assertTrue(s.isOpen(d(2))) // Friday, quota open
+        assertFalse(s.isOpen(today)) // Sunday is not one of the days
+        assertFalse(s.isOpen(d(3))) // Thursday either
+        assertEquals(d(-1), s.nextDue(today)) // next Monday
+
+        // Last week Mon 9 + Wed 11, this week Mon 16 + Wed 18: two weeks in a row.
+        val done = HabitSchedule(habit(Frequency.MinOfDays(mwf, 2)), setOf(d(13), d(11), d(6), d(4)))
+        assertEquals(Streak(2, 2, StreakUnit.Weeks), done.streak(today))
+        assertFalse(done.isOpen(d(2))) // quota met
+    }
+
+    @Test
+    fun `an end day stops due days, next due and freezes streaks`() {
+        val s = HabitSchedule(habit(end = d(5)), setOf(d(5), d(6), d(7)))
+        assertTrue(s.isDue(d(5)))
+        assertFalse(s.isDue(d(4)))
+        assertFalse(s.isOpen(today))
+        assertTrue(s.isEnded(today))
+        assertFalse(s.isEnded(d(5)))
+        assertNull(s.nextDue(today))
+        assertEquals(3, s.streak(today).current)
+        assertNull(dayCompletion(listOf(s), today))
+
+        val quit = HabitSchedule(habit(kind = HabitKind.Quit, start = d(10), end = d(3)), emptySet())
+        assertFalse(quit.isDone(today))
+        assertTrue(quit.isDone(d(3)))
+        assertEquals(8, quit.goalProgress(today))
+        assertEquals(8, quit.streak(today).current)
     }
 }

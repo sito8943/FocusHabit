@@ -149,6 +149,22 @@ fun HabitDetailScreen(
                 }
             }
 
+            habit.endDate?.let { end ->
+                FocusCard(Modifier.fillMaxWidth()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SectionLabel(
+                            stringResource(if (state.today > end) R.string.habit_ended else R.string.form_end_date),
+                            Modifier.weight(1f),
+                        )
+                        Text(
+                            end.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
+            }
+
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 StatCard(
                     label = stringResource(if (quit) R.string.detail_clean else R.string.detail_streak),

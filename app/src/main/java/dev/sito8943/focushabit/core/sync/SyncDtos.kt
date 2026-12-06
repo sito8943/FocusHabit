@@ -42,6 +42,7 @@ data class RemoteHabit(
     val frequencyValue: Int = 1,
     val goal: Int? = null,
     val startDate: String = "",
+    val endDate: String? = null,
     val time: String? = null,
     val categoryId: Long? = null,
     val createdAt: String? = null,
@@ -83,6 +84,7 @@ data class HabitBody(
     val frequencyValue: Int,
     val goal: Int?,
     val startDate: String,
+    val endDate: String?,
     val time: String?,
     val categoryId: Long?,
 )

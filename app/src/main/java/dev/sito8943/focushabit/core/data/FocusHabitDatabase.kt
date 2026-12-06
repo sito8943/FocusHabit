@@ -14,7 +14,7 @@ import dev.sito8943.focushabit.core.model.CATEGORY_PREFABS
  */
 @Database(
     entities = [HabitEntity::class, HabitLogEntity::class, CategoryEntity::class],
-    version = 6,
+    version = 7,
     exportSchema = true,
 )
 abstract class FocusHabitDatabase : RoomDatabase() {
@@ -30,7 +30,7 @@ abstract class FocusHabitDatabase : RoomDatabase() {
     companion object {
         fun build(context: Context): FocusHabitDatabase =
             Room.databaseBuilder(context, FocusHabitDatabase::class.java, "focus-habit.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
                 .build()
 
         /** Icon, kind, frequency, goal and start day. Existing habits stay daily "build" habits. */
@@ -167,6 +167,13 @@ abstract class FocusHabitDatabase : RoomDatabase() {
                 db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_categories_client_id` ON `categories` (`client_id`)")
                 // A habit pointing to a category that no longer exists (it never should) loses it.
                 db.execSQL("UPDATE `habits` SET `category_id` = NULL WHERE `category_id` NOT IN (SELECT `id` FROM `categories`)")
+            }
+        }
+
+        /** Optional end day. Existing habits never end. */
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE habits ADD COLUMN end_date TEXT")
             }
         }
 

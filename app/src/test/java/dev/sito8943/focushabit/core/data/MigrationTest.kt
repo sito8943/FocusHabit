@@ -21,6 +21,26 @@ class MigrationTest {
     )
 
     @Test
+    fun `6 to 7 adds an empty end day and keeps the habits`() {
+        helper.createDatabase(DB, 6).use { db ->
+            db.execSQL(
+                "INSERT INTO habits (id, client_id, name, color, created_at, updated_at, start_date) " +
+                    "VALUES (1, 'c1', 'Read', '#e74c3c', '2026-11-01T08:00:00Z', '2026-11-01T08:00:00Z', '2026-11-01')",
+            )
+        }
+
+        val db = helper.runMigrationsAndValidate(DB, 7, true, FocusHabitDatabase.MIGRATION_6_7)
+
+        db.query("SELECT name, start_date, end_date FROM habits").use { c ->
+            assertEquals(1, c.count)
+            c.moveToFirst()
+            assertEquals("Read", c.getString(0))
+            assertEquals("2026-11-01", c.getString(1))
+            assertTrue(c.isNull(2))
+        }
+    }
+
+    @Test
     fun `5 to 6 keeps the guest data as pending creates without the recovery code`() {
         helper.createDatabase(DB, 5).use { db ->
             db.execSQL(

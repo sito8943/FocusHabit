@@ -105,6 +105,12 @@
     <string name="freq_every_n_days_label">días entre una vez y otra</string>
     <string name="freq_per_week_label">veces por semana</string>
     <string name="freq_per_month_label">veces al mes</string>
+    <string name="freq_min_of_days">Al menos N días</string>
+    <string name="freq_min_of_days_label">o más de estos días por semana</string>
+    <string name="form_end_date">Fecha de fin</string>
+    <string name="form_end_date_hint">Último día opcional; después deja de contar.</string>
+    <string name="form_end_date_before_start">La fecha de fin es anterior al inicio.</string>
+    <string name="habit_ended">Terminado</string>
     <string name="form_goal">Meta</string>
     <string name="form_goal_hint">Objetivo opcional a cumplir.</string>
     <string name="form_category">Categoría</string>

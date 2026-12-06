@@ -95,7 +95,7 @@ data class HabitEntity(
     /** `build` or `quit`. */
     @ColumnInfo(defaultValue = "build")
     val kind: String = "build",
-    /** `daily`, `weekdays`, `interval`, `week` or `month` (see `Frequency.storage`). */
+    /** `daily`, `weekdays`, `interval`, `week`, `month` or `weekdays_min` (see `Frequency.storage`). */
     @ColumnInfo(defaultValue = "daily")
     val frequency: String = "daily",
     @ColumnInfo(name = "frequency_value", defaultValue = "1")
@@ -104,6 +104,9 @@ data class HabitEntity(
     /** `YYYY-MM-DD`, local day the habit started counting. */
     @ColumnInfo(name = "start_date", defaultValue = "")
     val startDate: String = "",
+    /** `YYYY-MM-DD`, optional last day it counts (inclusive). */
+    @ColumnInfo(name = "end_date")
+    val endDate: String? = null,
     /** `HH:mm`, optional time of day. */
     val time: String? = null,
     /** Optional local [CategoryEntity] id; cleared when the category is deleted. */
