@@ -32,7 +32,8 @@ Change both sides together.
 - Every write bumps `updatedAt` (server clock). The pull cursor is the highest `updatedAt` the app has seen,
   sent back exactly as the server wrote it.
 - Errors: `400` validation (body `{ "message": "...", "errors": {field: msg} }`), `401` token, `404` unknown id,
-  `409` conflict. A batch is all-or-nothing (one transaction).
+  `409` conflict (stale `baseUpdatedAt` on a PATCH, see below; or a log moved onto an occupied day).
+  A batch is all-or-nothing (one transaction).
 
 ## Resources
 
@@ -107,6 +108,14 @@ Body: array of full objects with `id` (same fields as create, all of them; the r
 `clientId` is ignored. Response `200`: array of the rows after the update (with the new `updatedAt`).
 PATCH never touches `deletedAt`; use `PATCH /{res}/restore`.
 
+Optional per item: `baseUpdatedAt` (string), the row's `updatedAt` exactly as the server last returned it
+(ISO-8601 UTC micros, e.g. `2026-11-28T10:15:30.123456Z`). Absent = no check (last write wins). If present and the
+stored row is soft-deleted **or** its `updatedAt` differs, the **whole batch** is rejected (nothing written) with
+`409` and body `{ "message": "Conflict", "conflicts": [ <current row>, ... ] }`: one full row per conflicting
+item, same shape as `GET /{res}` (`deletedAt` included). The app's rule is **server wins**: it replaces its copy
+with each conflicting row (applying `deletedAt`), then sends the remaining items again. Never a local clock value.
+The logs `409` (day occupied) has no `conflicts`.
+
 ### `DELETE /{res}`
 
 Body: array of ids. Soft delete. Response `204`. Already deleted ids are fine.
@@ -122,6 +131,8 @@ Body: array of ids. Clears `deletedAt`. Response `204`.
   restore it. To mark a log again after unmarking it, the app sends `PATCH /logs/restore` with the known id, or, if
   the row never got a server id, creates it with a **new** `clientId` (which triggers the restore-by-`(habitId, logDate)` rule).
 - A `PATCH /logs/batch` that moves a log onto a `(habitId, logDate)` that already has a row → `409`.
+- A `PATCH` item with `baseUpdatedAt` on a soft-deleted row is a conflict (`409` with `conflicts`), even if the
+  base matches: an edit never lands on a deleted row.
 - `size` must be 1–500 (otherwise `400`).
 
 ## Sync order (app)

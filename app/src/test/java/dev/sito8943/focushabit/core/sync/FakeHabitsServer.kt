@@ -47,6 +47,10 @@ class FakeHabitsServer : HabitEndpoints {
     val habits = linkedMapOf<Long, RemoteHabit>()
     val logs = linkedMapOf<Long, RemoteLog>()
 
+    /** Every PATCH item received, to check `baseUpdatedAt`. */
+    val patchedCategories = mutableListOf<CategoryBody>()
+    val patchedHabits = mutableListOf<HabitBody>()
+
     private var nextId = 1000L
     private var clock = Instant.parse("2026-11-28T10:00:00Z")
 
@@ -131,6 +135,9 @@ class FakeHabitsServer : HabitEndpoints {
     override suspend fun updateCategories(bodies: List<CategoryBody>): List<RemoteCategory> {
         call("updateCategories")
         if (bodies.any { it.id !in categories }) throw ApiException(404)
+        patchedCategories += bodies
+        val stale = bodies.filter { b -> b.baseUpdatedAt != null && categories.getValue(b.id!!).let { it.deletedAt != null || it.updatedAt != b.baseUpdatedAt } }
+        if (stale.isNotEmpty()) throw SyncConflictException(stale.map { categories.getValue(it.id!!) })
         return bodies.map { body ->
             categories.getValue(body.id!!).copy(name = body.name, color = body.color, icon = body.icon, prefabKey = body.prefabKey, updatedAt = tick())
                 .also { categories[it.id] = it }
@@ -140,6 +147,9 @@ class FakeHabitsServer : HabitEndpoints {
     override suspend fun updateHabits(bodies: List<HabitBody>): List<RemoteHabit> {
         call("updateHabits")
         if (bodies.any { it.id !in habits }) throw ApiException(404)
+        patchedHabits += bodies
+        val stale = bodies.filter { b -> b.baseUpdatedAt != null && habits.getValue(b.id!!).let { it.deletedAt != null || it.updatedAt != b.baseUpdatedAt } }
+        if (stale.isNotEmpty()) throw SyncConflictException(stale.map { habits.getValue(it.id!!) })
         return bodies.map { body ->
             val current = habits.getValue(body.id!!)
             body.toRemote(current.id, current.createdAt!!, tick()).copy(clientId = current.clientId, deletedAt = current.deletedAt)
@@ -186,6 +196,13 @@ class FakeHabitsServer : HabitEndpoints {
             frequencyValue = 1, startDate = "2026-11-01", categoryId = categoryId, createdAt = at, updatedAt = at,
         ).also { habits[it.id] = it }
     }
+
+    /** Edited elsewhere: the row changes and its `updatedAt` moves. */
+    fun editHabit(id: Long, name: String): RemoteHabit =
+        habits.getValue(id).copy(name = name, updatedAt = tick()).also { habits[id] = it }
+
+    fun deleteHabitElsewhere(id: Long): RemoteHabit =
+        tick().let { at -> habits.getValue(id).copy(deletedAt = at, updatedAt = at) }.also { habits[id] = it }
 
     fun seedLog(habitId: Long, day: String): RemoteLog {
         val at = tick()

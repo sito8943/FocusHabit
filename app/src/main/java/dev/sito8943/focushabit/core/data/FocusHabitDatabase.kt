@@ -14,7 +14,7 @@ import dev.sito8943.focushabit.core.model.CATEGORY_PREFABS
  */
 @Database(
     entities = [HabitEntity::class, HabitLogEntity::class, CategoryEntity::class],
-    version = 7,
+    version = 8,
     exportSchema = true,
 )
 abstract class FocusHabitDatabase : RoomDatabase() {
@@ -30,7 +30,7 @@ abstract class FocusHabitDatabase : RoomDatabase() {
     companion object {
         fun build(context: Context): FocusHabitDatabase =
             Room.databaseBuilder(context, FocusHabitDatabase::class.java, "focus-habit.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
                 .build()
 
         /** Icon, kind, frequency, goal and start day. Existing habits stay daily "build" habits. */
@@ -174,6 +174,22 @@ abstract class FocusHabitDatabase : RoomDatabase() {
         val MIGRATION_6_7 = object : Migration(6, 7) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE habits ADD COLUMN end_date TEXT")
+            }
+        }
+
+        /**
+         * `server_updated_at`: the base of the next PATCH. Rows already in sync (clean, not deleted, not restored)
+         * have the server's value in `updated_at`; any other row starts unknown (no base is sent).
+         */
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                for (table in listOf("habits", "categories")) {
+                    db.execSQL("ALTER TABLE `$table` ADD COLUMN `server_updated_at` TEXT")
+                    db.execSQL(
+                        "UPDATE `$table` SET `server_updated_at` = `updated_at` WHERE `remote_id` IS NOT NULL " +
+                            "AND `dirty` = 0 AND `deleted_at` IS NULL AND `remote_deleted` = 0",
+                    )
+                }
             }
         }
 

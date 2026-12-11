@@ -63,7 +63,7 @@ class SyncPull(
                 }
                 local.isPending() -> result.skipped()
                 else -> {
-                    categories.update(item.toEntity(local.clientId).copy(id = local.id, localVersion = local.localVersion))
+                    database.applyServerCategory(item, local)
                     result.upserted()
                 }
             }
@@ -94,9 +94,7 @@ class SyncPull(
                 }
                 local.isPending() -> result.skipped()
                 else -> {
-                    habits.update(
-                        item.toEntity(local.clientId, categoryId).copy(id = local.id, localVersion = local.localVersion),
-                    )
+                    database.applyServerHabit(item, local, categoryId)
                     result.upserted()
                 }
             }
@@ -130,7 +128,7 @@ class SyncPull(
                 }
                 local.isPending() -> result.skipped()
                 else -> {
-                    logs.update(item.toEntity(local.clientId, habitId).copy(id = local.id, localVersion = local.localVersion))
+                    database.applyServerLog(item, local, habitId)
                     result.upserted()
                 }
             }
@@ -176,52 +174,6 @@ class SyncPull(
 
     private fun PullResult.upserted() = copy(upserted = upserted + 1)
     private fun PullResult.skipped() = copy(skippedPending = skippedPending + 1)
-
-    private fun RemoteCategory.toEntity(clientId: String) = CategoryEntity(
-        remoteId = id,
-        clientId = clientId,
-        name = name,
-        color = color,
-        icon = icon,
-        prefabKey = prefabKey,
-        createdAt = createdAt ?: updatedAt.orEmpty(),
-        updatedAt = updatedAt.orEmpty(),
-        deletedAt = deletedAt,
-        remoteDeleted = deletedAt != null,
-        dirty = false,
-    )
-
-    private fun RemoteHabit.toEntity(clientId: String, localCategoryId: Long?) = HabitEntity(
-        remoteId = id,
-        clientId = clientId,
-        name = name,
-        color = color,
-        createdAt = createdAt ?: updatedAt.orEmpty(),
-        updatedAt = updatedAt.orEmpty(),
-        deletedAt = deletedAt,
-        remoteDeleted = deletedAt != null,
-        dirty = false,
-        icon = icon,
-        kind = kind,
-        frequency = frequency,
-        frequencyValue = frequencyValue,
-        goal = goal,
-        startDate = startDate,
-        endDate = endDate,
-        time = time,
-        categoryId = localCategoryId,
-    )
-
-    private fun RemoteLog.toEntity(clientId: String, localHabitId: Long) = HabitLogEntity(
-        remoteId = id,
-        clientId = clientId,
-        habitId = localHabitId,
-        logDate = logDate,
-        updatedAt = updatedAt.orEmpty(),
-        deletedAt = deletedAt,
-        remoteDeleted = deletedAt != null,
-        dirty = false,
-    )
 
     companion object {
         /** The contract's maximum page size. */

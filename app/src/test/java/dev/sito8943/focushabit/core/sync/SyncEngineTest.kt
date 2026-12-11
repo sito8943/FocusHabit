@@ -126,18 +126,23 @@ class SyncEngineTest {
     }
 
     @Test
-    fun `a row with local changes is not overwritten by the pull and wins on push`() = runBlocking {
+    fun `a row with local changes is not overwritten by the pull, the stale push then loses to the server`() = runBlocking {
         val id = newHabit("Run")
         engine.sync(USER)
+        engine.sync(USER) // the second pull stores the server's updatedAt (a create answers ids only)
         val remoteId = database.habits().get(id)!!.remoteId!!
         // Edited on the web and here before syncing.
         server.habits[remoteId] = server.habits.getValue(remoteId).copy(name = "Web name", updatedAt = server.tick())
         repository.saveHabit(id, repository.getHabit(id)!!.copy(name = "Phone name"))
 
+        val pulled = pull.pull(USER)
+        assertEquals(1, pulled.skippedPending)
+        assertEquals("Phone name", database.habits().get(id)!!.name)
+
         engine.sync(USER)
 
-        assertEquals("Phone name", database.habits().get(id)!!.name)
-        assertEquals("Phone name", server.habits.getValue(remoteId).name)
+        assertEquals("Web name", database.habits().get(id)!!.name)
+        assertEquals("Web name", server.habits.getValue(remoteId).name)
         assertEquals(0, database.sync().pendingCount())
     }
 

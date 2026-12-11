@@ -66,10 +66,22 @@ interface HabitDao {
     )
     suspend fun markCreated(id: Long, remoteId: Long, version: Long)
 
-    @Query("UPDATE habits SET dirty = 0, updated_at = :updatedAt WHERE id = :id AND local_version = :version")
-    suspend fun markUpdated(id: Long, version: Long, updatedAt: String)
+    /**
+     * The server confirmed a PATCH: [serverUpdatedAt] is its new `updatedAt` (the next base). If she edited it
+     * meanwhile the row stays dirty and keeps its local `updated_at`, but the base still moves.
+     */
+    @Query(
+        """
+        UPDATE habits SET server_updated_at = :serverUpdatedAt,
+            dirty = CASE WHEN local_version = :version THEN 0 ELSE dirty END,
+            updated_at = CASE WHEN local_version = :version THEN :updatedAt ELSE updated_at END
+        WHERE id = :id
+        """,
+    )
+    suspend fun markUpdated(id: Long, version: Long, updatedAt: String, serverUpdatedAt: String?)
 
-    @Query("UPDATE habits SET remote_deleted = :deleted WHERE id IN (:ids)")
+    // The server bumps `updatedAt` on a delete or restore and does not say how much: base unknown until the next pull.
+    @Query("UPDATE habits SET remote_deleted = :deleted, server_updated_at = NULL WHERE id IN (:ids)")
     suspend fun markRemoteDeleted(ids: List<Long>, deleted: Boolean)
 
     /** The server does not have it any more: created again, as a new row (new `client_id`). */
@@ -138,10 +150,22 @@ interface CategoryDao {
     )
     suspend fun markCreated(id: Long, remoteId: Long, version: Long)
 
-    @Query("UPDATE categories SET dirty = 0, updated_at = :updatedAt WHERE id = :id AND local_version = :version")
-    suspend fun markUpdated(id: Long, version: Long, updatedAt: String)
+    /**
+     * The server confirmed a PATCH: [serverUpdatedAt] is its new `updatedAt` (the next base). If she edited it
+     * meanwhile the row stays dirty and keeps its local `updated_at`, but the base still moves.
+     */
+    @Query(
+        """
+        UPDATE categories SET server_updated_at = :serverUpdatedAt,
+            dirty = CASE WHEN local_version = :version THEN 0 ELSE dirty END,
+            updated_at = CASE WHEN local_version = :version THEN :updatedAt ELSE updated_at END
+        WHERE id = :id
+        """,
+    )
+    suspend fun markUpdated(id: Long, version: Long, updatedAt: String, serverUpdatedAt: String?)
 
-    @Query("UPDATE categories SET remote_deleted = :deleted WHERE id IN (:ids)")
+    // The server bumps `updatedAt` on a delete or restore and does not say how much: base unknown until the next pull.
+    @Query("UPDATE categories SET remote_deleted = :deleted, server_updated_at = NULL WHERE id IN (:ids)")
     suspend fun markRemoteDeleted(ids: List<Long>, deleted: Boolean)
 
     /** The server does not have it any more: created again, as a new row (new `client_id`). */

@@ -4,6 +4,7 @@ import dev.sito8943.focushabit.core.data.CategoryEntity
 import dev.sito8943.focushabit.core.data.FocusHabitDatabase
 import dev.sito8943.focushabit.core.data.HabitEntity
 import dev.sito8943.focushabit.core.data.newClientId
+import androidx.room.withTransaction
 import dev.sito8943.kit.network.ApiException
 import java.time.Instant
 
@@ -52,13 +53,21 @@ class SyncPush(
             creates.zip(ids).forEach { (row, remoteId) -> categories.markCreated(row.id, remoteId, row.localVersion) }
         }
 
-        val updates = categories.pendingUpdates()
-        updateWithFallback(
-            rows = updates,
-            batch = { rows -> api.updateCategories(rows.map { it.toBody(it.remoteId) }).associate { it.id to it.updatedAt } },
+        val updated = updateWithFallback(
+            load = { categories.pendingUpdates() },
+            batch = { rows ->
+                api.updateCategories(rows.map { it.toBody(it.remoteId, base = it.serverUpdatedAt) }).associate { it.id to it.updatedAt }
+            },
             remoteIdOf = { it.remoteId!! },
-            onUpdated = { row, updatedAt -> categories.markUpdated(row.id, row.localVersion, updatedAt ?: row.updatedAt) },
+            onUpdated = { row, updatedAt ->
+                categories.markUpdated(row.id, row.localVersion, updatedAt ?: row.updatedAt, updatedAt)
+            },
             onGone = { row -> categories.unlinkRemote(row.id, newClientId()) },
+            onConflict = { items: List<RemoteCategory> ->
+                database.withTransaction {
+                    items.forEach { item -> categories.getByRemoteId(item.id)?.let { database.applyServerCategory(item, it) } }
+                }
+            },
         )
 
         val deletes = categories.pendingDeletes()
@@ -74,7 +83,7 @@ class SyncPush(
             onGone = { id -> categories.unlinkRemote(id, newClientId()) },
         )
 
-        return base.plus(creates.size, updates.size, deletes.size, restores.size)
+        return base.plus(creates.size, updated, deletes.size, restores.size)
     }
 
     suspend fun pushHabits(base: PushResult = PushResult()): PushResult {
@@ -90,17 +99,33 @@ class SyncPush(
             creates.zip(ids).forEach { (pair, remoteId) -> habits.markCreated(pair.first.id, remoteId, pair.first.localVersion) }
         }
 
-        val updates = habits.pendingUpdates().mapNotNull { row ->
-            row.categoryRef(categoryById)?.let { row to it } ?: run { waiting++; null }
-        }
-        updateWithFallback(
-            rows = updates,
+        var firstLoad = true
+        val updated = updateWithFallback(
+            load = {
+                val ready = habits.pendingUpdates().mapNotNull { row ->
+                    row.categoryRef(categoryById)?.let { row to it } ?: run { if (firstLoad) waiting++; null }
+                }
+                firstLoad = false
+                ready
+            },
             batch = { rows ->
-                api.updateHabits(rows.map { (row, ref) -> row.toBody(row.remoteId, ref.remoteId) }).associate { it.id to it.updatedAt }
+                api.updateHabits(rows.map { (row, ref) -> row.toBody(row.remoteId, ref.remoteId, base = row.serverUpdatedAt) })
+                    .associate { it.id to it.updatedAt }
             },
             remoteIdOf = { it.first.remoteId!! },
-            onUpdated = { (row, _), updatedAt -> habits.markUpdated(row.id, row.localVersion, updatedAt ?: row.updatedAt) },
+            onUpdated = { (row, _), updatedAt ->
+                habits.markUpdated(row.id, row.localVersion, updatedAt ?: row.updatedAt, updatedAt)
+            },
             onGone = { (row, _) -> habits.unlinkRemote(row.id, newClientId()) },
+            onConflict = { items: List<RemoteHabit> ->
+                database.withTransaction {
+                    items.forEach { item ->
+                        val local = habits.getByRemoteId(item.id) ?: return@forEach
+                        val categoryId = item.categoryId?.let { categories.getByRemoteId(it)?.id }
+                        database.applyServerHabit(item, local, categoryId)
+                    }
+                }
+            },
         )
 
         // The server soft-deletes the habit's logs with it.
@@ -119,7 +144,7 @@ class SyncPush(
             onGone = { id -> habits.unlinkRemote(id, newClientId()) },
         )
 
-        return base.plus(creates.size, updates.size, deletes.size, restores.size, waiting)
+        return base.plus(creates.size, updated, deletes.size, restores.size, waiting)
     }
 
     suspend fun pushLogs(base: PushResult = PushResult()): PushResult {
@@ -162,34 +187,72 @@ class SyncPush(
      * Batch first. A batch is all-or-nothing, so one row the server does not
      * have (404) fails it whole: then row by row, to isolate it. A row the
      * server no longer has goes to [onGone] (created again).
+     *
+     * A stale row (409 with `conflicts`: edited or deleted elsewhere since
+     * `baseUpdatedAt`) also fails the batch whole. The server wins: [onConflict]
+     * overwrites those rows with the server copy (no longer dirty), the rest is
+     * [load]ed again and sent again, at most [MAX_CONFLICT_RETRIES] times.
+     *
+     * @return rows the server updated.
      */
-    private suspend fun <T> updateWithFallback(
+    private suspend fun <T, R> updateWithFallback(
+        load: suspend () -> List<T>,
+        batch: suspend (List<T>) -> Map<Long, String?>,
+        remoteIdOf: (T) -> Long,
+        onUpdated: suspend (T, String?) -> Unit,
+        onGone: suspend (T) -> Unit,
+        onConflict: suspend (List<R>) -> Unit,
+    ): Int {
+        var rows = load()
+        var retries = 0
+        while (rows.isNotEmpty()) {
+            try {
+                return updateOnce(rows, batch, remoteIdOf, onUpdated, onGone, onConflict)
+            } catch (conflict: SyncConflictException) {
+                if (retries++ >= MAX_CONFLICT_RETRIES) throw conflict
+                @Suppress("UNCHECKED_CAST")
+                onConflict(conflict.rows as List<R>)
+                rows = load()
+            }
+        }
+        return 0
+    }
+
+    /** One attempt; a [SyncConflictException] of the whole batch goes up to [updateWithFallback]. */
+    private suspend fun <T, R> updateOnce(
         rows: List<T>,
         batch: suspend (List<T>) -> Map<Long, String?>,
         remoteIdOf: (T) -> Long,
         onUpdated: suspend (T, String?) -> Unit,
         onGone: suspend (T) -> Unit,
-    ) {
-        if (rows.isEmpty()) return
+        onConflict: suspend (List<R>) -> Unit,
+    ): Int {
         try {
             val updated = batch(rows)
             rows.forEach { row -> onUpdated(row, updated[remoteIdOf(row)]) }
-            return
+            return rows.size
         } catch (error: ApiException) {
             if (error.status != HTTP_NOT_FOUND || rows.size == 1) {
                 if (error.status == HTTP_NOT_FOUND) onGone(rows.single()) else throw error
-                return
+                return 0
             }
         }
+        var done = 0
         for (row in rows) {
             try {
                 val updated = batch(listOf(row))
                 onUpdated(row, updated[remoteIdOf(row)])
+                done++
             } catch (error: ApiException) {
                 if (error.status != HTTP_NOT_FOUND) throw error
                 onGone(row)
+            } catch (conflict: SyncConflictException) {
+                // Isolated: this row is stale. The server copy replaces it, the others went on.
+                @Suppress("UNCHECKED_CAST")
+                onConflict(conflict.rows as List<R>)
             }
         }
+        return done
     }
 
     /** A delete the server cannot find (404) is done anyway: the row is not there. */
@@ -252,16 +315,17 @@ class SyncPush(
         }
     }
 
-    private fun CategoryEntity.toBody(remoteId: Long?) = CategoryBody(
+    private fun CategoryEntity.toBody(remoteId: Long?, base: String? = null) = CategoryBody(
         id = remoteId,
         clientId = clientId,
         name = name.trim().take(MAX_CATEGORY_NAME),
         color = color,
         icon = icon,
         prefabKey = prefabKey,
+        baseUpdatedAt = base,
     )
 
-    private fun HabitEntity.toBody(remoteId: Long?, categoryRemoteId: Long?) = HabitBody(
+    private fun HabitEntity.toBody(remoteId: Long?, categoryRemoteId: Long?, base: String? = null) = HabitBody(
         id = remoteId,
         clientId = clientId,
         name = name.trim().take(MAX_HABIT_NAME),
@@ -276,6 +340,7 @@ class SyncPush(
         endDate = endDate,
         time = time,
         categoryId = categoryRemoteId,
+        baseUpdatedAt = base,
     )
 
     private fun PushResult.plus(created: Int, updated: Int, deleted: Int, restored: Int, waiting: Int = 0) = copy(
@@ -292,6 +357,9 @@ class SyncPush(
 
     private companion object {
         const val HTTP_NOT_FOUND = 404
+
+        /** Passes that resolve conflicts before giving up (each one needs a new conflict from the server). */
+        const val MAX_CONFLICT_RETRIES = 3
         const val MAX_CATEGORY_NAME = 60
         const val MAX_HABIT_NAME = 100
     }
