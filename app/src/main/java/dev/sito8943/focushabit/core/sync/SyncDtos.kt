@@ -70,6 +70,8 @@ data class CategoryBody(
     val color: String,
     val icon: String?,
     val prefabKey: String?,
+    /** PATCH only: the row's `updatedAt` as the server last returned it. Null = not sent (no conflict check). */
+    val baseUpdatedAt: String? = null,
 )
 
 @Serializable
@@ -87,7 +89,13 @@ data class HabitBody(
     val endDate: String?,
     val time: String?,
     val categoryId: Long?,
+    /** PATCH only: the row's `updatedAt` as the server last returned it. Null = not sent (no conflict check). */
+    val baseUpdatedAt: String? = null,
 )
+
+/** Body of a `409` on a PATCH batch with stale rows: the server's current copy of each. */
+@Serializable
+data class ConflictBody<T>(val message: String? = null, val conflicts: List<T>? = null)
 
 @Serializable
 data class LogBody(

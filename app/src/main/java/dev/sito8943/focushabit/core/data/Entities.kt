@@ -23,6 +23,9 @@ import java.util.UUID
  * - `local_version`: bumped on every local write. A confirmation clears
  *   `dirty` only if the version did not move while the request was in flight.
  * - `updated_at`: ISO-8601. The server's when synced, the local clock until then.
+ * - `server_updated_at` (categories, habits): the row's `updatedAt` exactly as the
+ *   server last returned it; sent as `baseUpdatedAt` on a PATCH. Never a local
+ *   clock value. Null = unknown (no base is sent).
  */
 
 /** A user-defined group of habits. */
@@ -58,6 +61,8 @@ data class CategoryEntity(
     val dirty: Boolean = true,
     @ColumnInfo(name = "local_version", defaultValue = "0")
     val localVersion: Long = 0,
+    @ColumnInfo(name = "server_updated_at")
+    val serverUpdatedAt: String? = null,
 )
 
 /** A habit as stored on this phone. Room is the local source of truth. */
@@ -90,6 +95,8 @@ data class HabitEntity(
     val dirty: Boolean = true,
     @ColumnInfo(name = "local_version", defaultValue = "0")
     val localVersion: Long = 0,
+    @ColumnInfo(name = "server_updated_at")
+    val serverUpdatedAt: String? = null,
     /** Font Awesome icon name. */
     val icon: String? = null,
     /** `build` or `quit`. */
