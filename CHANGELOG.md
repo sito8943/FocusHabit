@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0
+
+- `fa6ceff` feat(sync): send baseUpdatedAt, server wins on conflict
+
 ## 0.5.0
 
 - `b99df60` chore: "Focus Habit Dev" launcher label on debug builds
