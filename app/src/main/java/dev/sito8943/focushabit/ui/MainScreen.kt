@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -359,14 +361,25 @@ private fun RowScope.TabItem(target: Tab, current: Tab, icon: String, label: Int
     NavigationBarItem(
         selected = selected,
         onClick = { onSelect(target) },
-        icon = { FaIcon(icon, contentDescription = null, Modifier.size(22.dp)) },
+        // NavigationBarItem has no indicatorShape: transparent M3 pill, 8 dp highlight drawn behind the icon.
+        icon = {
+            Box(
+                Modifier
+                    .size(width = 64.dp, height = 32.dp)
+                    .background(
+                        if (selected) MaterialTheme.colorScheme.tertiaryContainer else Color.Transparent,
+                        MaterialTheme.shapes.small,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) { FaIcon(icon, contentDescription = null, Modifier.size(22.dp)) }
+        },
         label = { Text(stringResource(label), style = MaterialTheme.typography.labelMedium) },
         colors = NavigationBarItemDefaults.colors(
             selectedIconColor = MaterialTheme.colorScheme.tertiary,
             selectedTextColor = MaterialTheme.colorScheme.tertiary,
             unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
             unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            indicatorColor = MaterialTheme.colorScheme.tertiaryContainer,
+            indicatorColor = Color.Transparent,
         ),
     )
 }

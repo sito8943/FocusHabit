@@ -1,16 +1,18 @@
 package dev.sito8943.focushabit.feature.today
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -43,7 +45,19 @@ import dev.sito8943.focushabit.ui.patterns.TitleText
 fun ListOptionsButton(options: HabitListOptions, onClick: () -> Unit) {
     val label = stringResource(R.string.list_options)
     IconButton(onClick = onClick) {
-        BadgedBox(badge = { if (options.activeFilters > 0) Badge { Text("${options.activeFilters}") } }) {
+        BadgedBox(badge = { if (options.activeFilters > 0) Box(
+                    Modifier
+                        .defaultMinSize(minWidth = 16.dp, minHeight = 16.dp)
+                        .background(MaterialTheme.colorScheme.error, MaterialTheme.shapes.extraSmall)
+                        .padding(horizontal = 4.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        "${options.activeFilters}",
+                        color = MaterialTheme.colorScheme.onError,
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                } }) {
             FaIcon(
                 Fa.Filter,
                 contentDescription = label,
@@ -75,7 +89,7 @@ fun HabitListOptionsSheet(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TitleText(stringResource(R.string.list_options), fontSize = 26.sp, modifier = Modifier.weight(1f))
-                TextButton(onClick = { onChange(HabitListOptions()) }, enabled = !options.isDefault) {
+                TextButton(shape = MaterialTheme.shapes.small, onClick = { onChange(HabitListOptions()) }, enabled = !options.isDefault) {
                     Text(stringResource(R.string.list_reset))
                 }
             }
@@ -100,7 +114,7 @@ fun HabitListOptionsSheet(
                         SegmentedButton(
                             selected = options.status == status,
                             onClick = { onChange(options.copy(status = status)) },
-                            shape = SegmentedButtonDefaults.itemShape(index, StatusFilter.entries.size),
+                            shape = SegmentedButtonDefaults.itemShape(index, StatusFilter.entries.size, MaterialTheme.shapes.small),
                         ) { Text(stringResource(status.label)) }
                     }
                 }

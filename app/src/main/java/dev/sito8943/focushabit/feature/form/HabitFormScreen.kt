@@ -108,7 +108,7 @@ fun HabitFormScreen(
                 onClick = onSave,
                 enabled = state.canSave,
                 modifier = Modifier.height(FormHeight),
-                shape = RoundedCornerShape(12.dp),
+                shape = MaterialTheme.shapes.small,
             ) { Text(stringResource(R.string.form_save)) }
         }
 
@@ -146,7 +146,7 @@ fun HabitFormScreen(
                         SegmentedButton(
                             selected = state.kind == kind,
                             onClick = { onChange { it.copy(kind = kind) } },
-                            shape = SegmentedButtonDefaults.itemShape(index, HabitKind.entries.size),
+                            shape = SegmentedButtonDefaults.itemShape(index, HabitKind.entries.size, MaterialTheme.shapes.small),
                         ) {
                             Text(stringResource(if (kind == HabitKind.Build) R.string.kind_build else R.string.kind_quit))
                         }
@@ -229,7 +229,7 @@ private fun TimeCard(time: LocalTime?, onTime: (LocalTime?) -> Unit) {
             )
         }
         AnimatedVisibility(time != null) {
-            TextButton(onClick = { picking = true }, modifier = Modifier.padding(top = 4.dp)) {
+            TextButton(shape = MaterialTheme.shapes.small, onClick = { picking = true }, modifier = Modifier.padding(top = 4.dp)) {
                 Text(
                     time?.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)).orEmpty(),
                     style = MaterialTheme.typography.titleLarge,
@@ -243,13 +243,13 @@ private fun TimeCard(time: LocalTime?, onTime: (LocalTime?) -> Unit) {
         AlertDialog(
             onDismissRequest = { picking = false },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(shape = MaterialTheme.shapes.small, onClick = {
                     onTime(LocalTime.of(picker.hour, picker.minute))
                     picking = false
                 }) { Text(stringResource(android.R.string.ok)) }
             },
             dismissButton = {
-                TextButton(onClick = { picking = false }) { Text(stringResource(android.R.string.cancel)) }
+                TextButton(shape = MaterialTheme.shapes.small, onClick = { picking = false }) { Text(stringResource(android.R.string.cancel)) }
             },
             text = { TimePicker(picker) },
         )
@@ -277,7 +277,7 @@ private fun EndDateCard(end: LocalDate?, start: LocalDate, onEnd: (LocalDate?) -
             )
         }
         AnimatedVisibility(end != null) {
-            TextButton(onClick = { picking = true }, modifier = Modifier.padding(top = 4.dp)) {
+            TextButton(shape = MaterialTheme.shapes.small, onClick = { picking = true }, modifier = Modifier.padding(top = 4.dp)) {
                 Text(
                     end?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)).orEmpty(),
                     style = MaterialTheme.typography.titleLarge,
@@ -305,6 +305,7 @@ private fun EndDateCard(end: LocalDate?, start: LocalDate, onEnd: (LocalDate?) -
             onDismissRequest = { picking = false },
             confirmButton = {
                 TextButton(
+                    shape = MaterialTheme.shapes.small,
                     onClick = {
                         picker.selectedDateMillis?.let { onEnd(LocalDate.ofEpochDay(Math.floorDiv(it, MILLIS_PER_DAY))) }
                         picking = false
@@ -313,7 +314,7 @@ private fun EndDateCard(end: LocalDate?, start: LocalDate, onEnd: (LocalDate?) -
                 ) { Text(stringResource(android.R.string.ok)) }
             },
             dismissButton = {
-                TextButton(onClick = { picking = false }) { Text(stringResource(android.R.string.cancel)) }
+                TextButton(shape = MaterialTheme.shapes.small, onClick = { picking = false }) { Text(stringResource(android.R.string.cancel)) }
             },
         ) { DatePicker(picker) }
     }
@@ -392,7 +393,7 @@ private fun WeekdayPicker(
                 Modifier
                     .weight(1f)
                     .height(40.dp)
-                    .clip(CircleShape)
+                    .clip(MaterialTheme.shapes.small)
                     .background(if (on) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.surfaceVariant)
                     .clickable(role = Role.Checkbox) {
                         onChange { it.copy(weekdays = if (on) it.weekdays - day else it.weekdays + day) }
@@ -538,7 +539,7 @@ private fun CategoryCard(
     FocusCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SectionLabel(stringResource(R.string.form_category), Modifier.weight(1f))
-            TextButton(onClick = onManage) { Text(stringResource(R.string.form_category_manage)) }
+            TextButton(shape = MaterialTheme.shapes.small, onClick = onManage) { Text(stringResource(R.string.form_category_manage)) }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // Selected chip: filled + check, so unselected ones don't read as "this habit has it".
