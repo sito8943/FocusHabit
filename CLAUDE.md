@@ -16,8 +16,9 @@ Native Android habit tracker, offline-first.
 - `docs/sync-api.md` backend contract; `docs/ROADMAP.md`; `tools/fontawesome` icon build script.
 
 ## Specifics
+- UI: shared rules "Shapes: no pills" and "UI states" in the `sito-android` skill; this app's audits and steps in `plans/PLAN-no-pills.md` and `plans/ui-states.md`.
 - Product spec = web app `sito8943/habbit-tracker` (local: `~/Documents/HSCode/HS Ecole/React Web/habbit-tracker`). Intentional differences listed in README.md.
-- Conventions = `../SitoWallet/ARCHITECTURE_RULES.md`.
+- Conventions = the `sito-android` skill (shared rules live there only).
 - Backend = `servers/habits` (data) + sito-auth (account shared with SitoNotas/SitoWallet). Contract is `docs/sync-api.md`: change it together with the server, never one side only. Sync design follows SitoNotas (`../SitoNotas/PROJECT_CONTEXT.md`, "Sync design").
 - Web app still uses Supabase and will migrate to the new server: keep nothing Supabase-compatible here.
 - Backend URLs: `local.properties` keys `focushabit.{debug,release}.{apiUrl,authUrl}` (see `local.properties.example`).
