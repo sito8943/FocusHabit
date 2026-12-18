@@ -259,6 +259,19 @@ class SyncEngineTest {
         assertEquals(0, database.sync().pendingCount())
     }
 
+    @Test
+    fun `reports receiving then sending`() = runBlocking {
+        newHabit("Run")
+        val phases = mutableListOf<dev.sito8943.kit.sync.SyncPhase>()
+
+        engine.sync(USER) { phase, _, _ -> phases += phase }
+
+        assertEquals(
+            listOf(dev.sito8943.kit.sync.SyncPhase.RECEIVING, dev.sito8943.kit.sync.SyncPhase.SENDING),
+            phases,
+        )
+    }
+
     private companion object {
         const val USER = 7L
     }

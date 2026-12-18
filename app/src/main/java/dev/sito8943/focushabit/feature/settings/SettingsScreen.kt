@@ -97,6 +97,7 @@ fun SettingsScreen(
                         lastSyncAt = account.lastSyncAt,
                         pending = account.pending,
                         onSyncNow = onSyncNow,
+                        onRetry = onSyncNow,
                         syncIcon = { CellIcon(Fa.Sync, tinted = false) },
                     )
                     SecuritySection(

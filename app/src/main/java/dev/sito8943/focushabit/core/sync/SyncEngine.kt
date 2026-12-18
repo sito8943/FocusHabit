@@ -1,5 +1,9 @@
 package dev.sito8943.focushabit.core.sync
 
+import dev.sito8943.kit.sync.PartialSyncException
+import dev.sito8943.kit.sync.SyncPhase
+import dev.sito8943.kit.sync.SyncReporter
+
 /** Result of a full sync. */
 data class SyncResult(val pulled: PullResult, val pushed: PushResult)
 
@@ -19,10 +23,21 @@ class SyncEngine(
     private val state: SyncStateStore,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
-    suspend fun sync(userId: Long): SyncResult {
+    /**
+     * Reports the phase (receiving, sending) to [reporter]. Throws
+     * [PartialSyncException] when the pass finished but some changes had to
+     * wait (their parent is not on the server yet): the rest did go up.
+     */
+    suspend fun sync(userId: Long, reporter: SyncReporter = SyncReporter.None): SyncResult {
+        reporter.report(SyncPhase.RECEIVING, 0, 0)
         val pulled = pull.pull(userId)
+        reporter.report(SyncPhase.SENDING, 0, 0)
         val pushed = push.push()
         state.setLastSyncAt(now())
+        if (pushed.waiting > 0) {
+            val total = pushed.created + pushed.updated + pushed.deleted + pushed.restored + pushed.waiting
+            throw PartialSyncException(failed = pushed.waiting, total = total)
+        }
         return SyncResult(pulled, pushed)
     }
 }
