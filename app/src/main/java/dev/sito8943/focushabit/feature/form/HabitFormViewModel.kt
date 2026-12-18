@@ -11,6 +11,7 @@ import dev.sito8943.focushabit.core.model.HabitKind
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -49,6 +50,8 @@ data class HabitFormState(
     /** The user's categories, offered as chips. */
     val categories: List<Category> = emptyList(),
     val saving: Boolean = false,
+    /** The last save failed: the input is kept and the form offers Retry. */
+    val saveFailed: Boolean = false,
 ) {
     val canSave: Boolean
         get() = !loading && !saving && name.isNotBlank() &&
@@ -94,28 +97,35 @@ class HabitFormViewModel(
         }
     }
 
-    fun update(change: (HabitFormState) -> HabitFormState) = _state.update(change)
+    fun update(change: (HabitFormState) -> HabitFormState) = _state.update { change(it).copy(saveFailed = false) }
 
     fun save(onSaved: () -> Unit) {
         val form = _state.value
         if (!form.canSave) return
-        _state.update { it.copy(saving = true) }
+        _state.update { it.copy(saving = true, saveFailed = false) }
         viewModelScope.launch {
-            repository.saveHabit(
-                id = habitId,
-                draft = Habit(
-                    id = habitId ?: 0,
-                    name = form.name.trim(),
-                    color = form.color,
-                    icon = form.icon,
-                    kind = form.kind,
-                    frequency = form.frequency(),
-                    goal = form.goal.takeIf { form.goalEnabled },
-                    endDate = form.endDate,
-                    time = form.time,
-                    categoryId = form.categoryId,
-                ),
-            )
+            try {
+                repository.saveHabit(
+                    id = habitId,
+                    draft = Habit(
+                        id = habitId ?: 0,
+                        name = form.name.trim(),
+                        color = form.color,
+                        icon = form.icon,
+                        kind = form.kind,
+                        frequency = form.frequency(),
+                        goal = form.goal.takeIf { form.goalEnabled },
+                        endDate = form.endDate,
+                        time = form.time,
+                        categoryId = form.categoryId,
+                    ),
+                )
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _state.update { it.copy(saving = false, saveFailed = true) }
+                return@launch
+            }
             onSaved()
         }
     }
