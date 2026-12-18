@@ -1,7 +1,9 @@
 package dev.sito8943.focushabit.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -14,6 +16,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import dev.sito8943.focushabit.R
 
 /** Brand palette (Pantone sheet): red, navy, green, gold, black. */
@@ -149,6 +152,15 @@ private val FocusTypography = Typography(
 
 private fun TextStyle.roboto() = copy(fontFamily = Roboto)
 
+/** Radius by role: 4 tiny, 8 controls, 12 cards, 16 panels/dialogs/sheets. No pills. */
+private val FocusShapes = Shapes(
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(16.dp),
+)
+
 @Composable
 fun FocusHabitTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -157,6 +169,7 @@ fun FocusHabitTheme(
     MaterialTheme(
         colorScheme = if (darkTheme) Dark else Light,
         typography = FocusTypography,
+        shapes = FocusShapes,
         content = content,
     )
 }

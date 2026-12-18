@@ -126,7 +126,7 @@ class AppContainer(context: Context) {
     /** SitoKit decides when to sync; [syncEngine] how. */
     val syncCoordinator: SyncCoordinator<SyncResult> by lazy {
         SyncCoordinator(
-            sync = syncEngine::sync,
+            syncWithProgress = { userId, reporter -> syncEngine.sync(userId, reporter) },
             pendingChanges = database.pendingChanges(),
             userId = sessionRepository.userId,
             scope = applicationScope,

@@ -55,3 +55,20 @@ class HabitListOptionsTest {
         assertEquals(listOf(null to listOf(1L, 2L, 3L)), groupByCategory(rows, emptyList()).map { it.first to it.second.map { r -> r.id } })
     }
 }
+
+class HabitListOptionsClearTest {
+    @org.junit.Test
+    fun `withoutFilters keeps sort and grouping`() {
+        val options = HabitListOptions(
+            sort = HabitSort.Name,
+            status = StatusFilter.Done,
+            frequencies = setOf(FrequencyKind.Daily),
+            categories = setOf(1L, null),
+            groupByCategory = false,
+        )
+        org.junit.Assert.assertEquals(
+            HabitListOptions(sort = HabitSort.Name, groupByCategory = false),
+            options.withoutFilters(),
+        )
+    }
+}

@@ -94,7 +94,7 @@ fun Celebration(
             }
             AnimatedVisibility(visible, enter = scaleIn(initialScale = 0.7f) + fadeIn()) {
                 Surface(
-                    shape = RoundedCornerShape(28.dp),
+                    shape = RoundedCornerShape(16.dp),
                     color = MaterialTheme.colorScheme.surface,
                     shadowElevation = 8.dp,
                 ) {

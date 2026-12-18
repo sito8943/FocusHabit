@@ -54,11 +54,11 @@ fun CompactTextField(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.small)
                     .border(
                         if (focused) 2.dp else 1.dp,
                         if (focused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                        RoundedCornerShape(12.dp),
+                        MaterialTheme.shapes.small,
                     )
                     .padding(horizontal = 14.dp),
                 contentAlignment = Alignment.CenterStart,

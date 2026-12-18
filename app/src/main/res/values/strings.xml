@@ -7,7 +7,6 @@
 
     <string name="today_summary">%1$d/%2$d done</string>
     <string name="today_back_to_today">Back to today</string>
-    <string name="today_empty">No habits yet. Tap + to add one.</string>
     <string name="habit_delete">Delete habit</string>
     <string name="habit_delete_title">Delete \"%1$s\"?</string>
     <string name="habit_delete_message">Its history will be deleted too.</string>
@@ -119,7 +118,6 @@
     <string name="categories_new">New category</string>
     <string name="categories_edit">Edit category</string>
     <string name="categories_name_placeholder">Name, e.g. Health</string>
-    <string name="categories_empty">No categories yet. Add one with + or pick a suggestion.</string>
     <string name="categories_suggested">Suggestions</string>
     <string name="categories_suggested_hint">Tap one to add it.</string>
     <string name="categories_delete_title">Delete "%1$s"?</string>
@@ -193,4 +191,16 @@
     <string name="kit_settings_no_account">No account: your habits are stored on this phone only. Sign in to sync them and keep a copy.</string>
     <string name="kit_settings_sign_out_message">Your habits stay on this phone.</string>
     <string name="kit_settings_security_hint">The password of your Sito account, also used in Sito Notas and Sito Wallet.</string>
+    <string name="today_empty_title">No habits yet</string>
+    <string name="today_empty_body">Create your first habit to start tracking.</string>
+    <string name="today_no_match_filters">Filters: %1$s</string>
+    <string name="list_clear_filters">Clear filters</string>
+    <string name="today_all_clear">All clear</string>
+    <string name="categories_empty_title">No categories yet</string>
+    <string name="categories_empty_body">Add your own or pick a suggestion below.</string>
+    <string name="form_save_failed">Couldn’t save the habit. Your changes are still here.</string>
+    <string name="form_save_retry">Try again</string>
+    <string name="form_saving">Saving</string>
+    <string name="habit_not_found_title">Habit not found</string>
+    <string name="habit_not_found_body">It was deleted, maybe on another device.</string>
 </resources>

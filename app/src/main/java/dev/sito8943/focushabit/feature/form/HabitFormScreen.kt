@@ -40,6 +40,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Surface
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.error
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -92,6 +97,7 @@ fun HabitFormScreen(
     onManageCategories: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val savingLabel = stringResource(R.string.form_saving)
     Column(modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 8.dp),
@@ -105,11 +111,44 @@ fun HabitFormScreen(
                 color = MaterialTheme.colorScheme.tertiary,
             )
             Button(
-                onClick = onSave,
-                enabled = state.canSave,
+                onClick = { if (!state.saving) onSave() },
+                enabled = state.canSave || state.saving,
                 modifier = Modifier.height(FormHeight),
-                shape = RoundedCornerShape(12.dp),
-            ) { Text(stringResource(R.string.form_save)) }
+                shape = MaterialTheme.shapes.small,
+            ) {
+                // The label stays (invisible while saving) so the button keeps its width.
+                Box(contentAlignment = Alignment.Center) {
+                    Text(stringResource(R.string.form_save), Modifier.alpha(if (state.saving) 0f else 1f))
+                    if (state.saving) {
+                        CircularProgressIndicator(
+                            Modifier.size(18.dp).semantics { contentDescription = savingLabel },
+                            strokeWidth = 2.dp,
+                            color = LocalContentColor.current,
+                        )
+                    }
+                }
+            }
+        }
+
+        if (state.saveFailed) {
+            Surface(
+                color = MaterialTheme.colorScheme.errorContainer,
+                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            ) {
+                Row(Modifier.padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    FaIcon(Fa.Close, null, Modifier.size(16.dp))
+                    Text(
+                        stringResource(R.string.form_save_failed),
+                        Modifier.weight(1f).padding(horizontal = 8.dp, vertical = 10.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    TextButton(onClick = onSave, shape = MaterialTheme.shapes.small) {
+                        Text(stringResource(R.string.form_save_retry))
+                    }
+                }
+            }
         }
 
         Column(
@@ -146,7 +185,7 @@ fun HabitFormScreen(
                         SegmentedButton(
                             selected = state.kind == kind,
                             onClick = { onChange { it.copy(kind = kind) } },
-                            shape = SegmentedButtonDefaults.itemShape(index, HabitKind.entries.size),
+                            shape = SegmentedButtonDefaults.itemShape(index, HabitKind.entries.size, MaterialTheme.shapes.small),
                         ) {
                             Text(stringResource(if (kind == HabitKind.Build) R.string.kind_build else R.string.kind_quit))
                         }
@@ -229,7 +268,7 @@ private fun TimeCard(time: LocalTime?, onTime: (LocalTime?) -> Unit) {
             )
         }
         AnimatedVisibility(time != null) {
-            TextButton(onClick = { picking = true }, modifier = Modifier.padding(top = 4.dp)) {
+            TextButton(shape = MaterialTheme.shapes.small, onClick = { picking = true }, modifier = Modifier.padding(top = 4.dp)) {
                 Text(
                     time?.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)).orEmpty(),
                     style = MaterialTheme.typography.titleLarge,
@@ -243,13 +282,13 @@ private fun TimeCard(time: LocalTime?, onTime: (LocalTime?) -> Unit) {
         AlertDialog(
             onDismissRequest = { picking = false },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(shape = MaterialTheme.shapes.small, onClick = {
                     onTime(LocalTime.of(picker.hour, picker.minute))
                     picking = false
                 }) { Text(stringResource(android.R.string.ok)) }
             },
             dismissButton = {
-                TextButton(onClick = { picking = false }) { Text(stringResource(android.R.string.cancel)) }
+                TextButton(shape = MaterialTheme.shapes.small, onClick = { picking = false }) { Text(stringResource(android.R.string.cancel)) }
             },
             text = { TimePicker(picker) },
         )
@@ -277,7 +316,7 @@ private fun EndDateCard(end: LocalDate?, start: LocalDate, onEnd: (LocalDate?) -
             )
         }
         AnimatedVisibility(end != null) {
-            TextButton(onClick = { picking = true }, modifier = Modifier.padding(top = 4.dp)) {
+            TextButton(shape = MaterialTheme.shapes.small, onClick = { picking = true }, modifier = Modifier.padding(top = 4.dp)) {
                 Text(
                     end?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)).orEmpty(),
                     style = MaterialTheme.typography.titleLarge,
@@ -285,11 +324,19 @@ private fun EndDateCard(end: LocalDate?, start: LocalDate, onEnd: (LocalDate?) -
             }
         }
         if (end != null && end < start) {
-            Text(
-                stringResource(R.string.form_end_date_before_start),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-            )
+            val message = stringResource(R.string.form_end_date_before_start)
+            Row(
+                Modifier.semantics { error(message) },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                FaIcon(Fa.Close, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.error)
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
         }
     }
     if (picking) {
@@ -305,6 +352,7 @@ private fun EndDateCard(end: LocalDate?, start: LocalDate, onEnd: (LocalDate?) -
             onDismissRequest = { picking = false },
             confirmButton = {
                 TextButton(
+                    shape = MaterialTheme.shapes.small,
                     onClick = {
                         picker.selectedDateMillis?.let { onEnd(LocalDate.ofEpochDay(Math.floorDiv(it, MILLIS_PER_DAY))) }
                         picking = false
@@ -313,7 +361,7 @@ private fun EndDateCard(end: LocalDate?, start: LocalDate, onEnd: (LocalDate?) -
                 ) { Text(stringResource(android.R.string.ok)) }
             },
             dismissButton = {
-                TextButton(onClick = { picking = false }) { Text(stringResource(android.R.string.cancel)) }
+                TextButton(shape = MaterialTheme.shapes.small, onClick = { picking = false }) { Text(stringResource(android.R.string.cancel)) }
             },
         ) { DatePicker(picker) }
     }
@@ -392,7 +440,7 @@ private fun WeekdayPicker(
                 Modifier
                     .weight(1f)
                     .height(40.dp)
-                    .clip(CircleShape)
+                    .clip(MaterialTheme.shapes.small)
                     .background(if (on) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.surfaceVariant)
                     .clickable(role = Role.Checkbox) {
                         onChange { it.copy(weekdays = if (on) it.weekdays - day else it.weekdays + day) }
@@ -538,7 +586,7 @@ private fun CategoryCard(
     FocusCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SectionLabel(stringResource(R.string.form_category), Modifier.weight(1f))
-            TextButton(onClick = onManage) { Text(stringResource(R.string.form_category_manage)) }
+            TextButton(shape = MaterialTheme.shapes.small, onClick = onManage) { Text(stringResource(R.string.form_category_manage)) }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // Selected chip: filled + check, so unselected ones don't read as "this habit has it".

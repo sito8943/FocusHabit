@@ -5,7 +5,6 @@
 
     <string name="today_summary">%1$d/%2$d hechos</string>
     <string name="today_back_to_today">Volver a hoy</string>
-    <string name="today_empty">Aún no hay hábitos. Toca + para añadir uno.</string>
     <string name="habit_delete">Borrar hábito</string>
     <string name="habit_delete_title">¿Borrar \"%1$s\"?</string>
     <string name="habit_delete_message">También se borrará su historial.</string>
@@ -119,7 +118,6 @@
     <string name="categories_new">Nueva categoría</string>
     <string name="categories_edit">Editar categoría</string>
     <string name="categories_name_placeholder">Nombre, p. ej. Salud</string>
-    <string name="categories_empty">Aún no hay categorías. Añade una con + o elige una sugerida.</string>
     <string name="categories_suggested">Sugeridas</string>
     <string name="categories_suggested_hint">Toca una para añadirla.</string>
     <string name="categories_delete_title">¿Borrar «%1$s»?</string>
@@ -200,4 +198,16 @@
     <string name="kit_settings_no_account">Sin cuenta: tus hábitos se guardan solo en este teléfono. Entra para sincronizarlos y tener una copia.</string>
     <string name="kit_settings_sign_out_message">Tus hábitos se quedan en este teléfono.</string>
     <string name="kit_settings_security_hint">La contraseña de tu cuenta de Sito, la misma de Sito Notas y Sito Wallet.</string>
+    <string name="today_empty_title">Aún no hay hábitos</string>
+    <string name="today_empty_body">Crea tu primer hábito para empezar a seguirlo.</string>
+    <string name="today_no_match_filters">Filtros: %1$s</string>
+    <string name="list_clear_filters">Quitar filtros</string>
+    <string name="today_all_clear">Todo al día</string>
+    <string name="categories_empty_title">Aún no hay categorías</string>
+    <string name="categories_empty_body">Añade una propia o elige una sugerida abajo.</string>
+    <string name="form_save_failed">No se pudo guardar el hábito. Tus cambios siguen aquí.</string>
+    <string name="form_save_retry">Reintentar</string>
+    <string name="form_saving">Guardando</string>
+    <string name="habit_not_found_title">Hábito no encontrado</string>
+    <string name="habit_not_found_body">Se eliminó, quizá en otro dispositivo.</string>
 </resources>

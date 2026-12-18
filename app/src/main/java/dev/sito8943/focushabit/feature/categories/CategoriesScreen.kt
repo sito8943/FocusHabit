@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import dev.sito8943.kit.ui.states.EmptyState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -91,11 +92,11 @@ fun CategoriesScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (state.items.isEmpty() && !state.loading) {
-                Text(
-                    stringResource(R.string.categories_empty),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 4.dp),
+                EmptyState(
+                    title = stringResource(R.string.categories_empty_title),
+                    body = stringResource(R.string.categories_empty_body),
+                    actionLabel = stringResource(R.string.categories_new),
+                    onAction = { editing = Category(0, "", HabitColors.default) },
                 )
             }
             state.items.forEach { item ->
@@ -145,12 +146,12 @@ fun CategoriesScreen(
             title = { Text(stringResource(R.string.categories_delete_title, category.label())) },
             text = { Text(stringResource(R.string.categories_delete_message)) },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(shape = MaterialTheme.shapes.small, onClick = {
                     onDelete(category.id)
                     deleting = null
                 }) { Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.common_cancel)) } },
+            dismissButton = { TextButton(shape = MaterialTheme.shapes.small, onClick = { deleting = null }) { Text(stringResource(R.string.common_cancel)) } },
         )
     }
 }
@@ -161,7 +162,7 @@ private fun CategoryRow(item: CategoryItem, onEdit: () -> Unit, onDelete: () -> 
     Surface(
         onClick = onEdit,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = 1.dp,
     ) {
@@ -227,6 +228,7 @@ private fun CategoryEditor(initial: Category, onSave: (Category) -> Unit, onDism
             }
             IconPicker(current.icon, current.color) { draft = current.copy(icon = it) }
             Button(
+                shape = MaterialTheme.shapes.small,
                 onClick = { onSave(current) },
                 enabled = current.name.isNotBlank(),
                 modifier = Modifier.fillMaxWidth(),

@@ -97,6 +97,7 @@ fun SettingsScreen(
                         lastSyncAt = account.lastSyncAt,
                         pending = account.pending,
                         onSyncNow = onSyncNow,
+                        onRetry = onSyncNow,
                         syncIcon = { CellIcon(Fa.Sync, tinted = false) },
                     )
                     SecuritySection(
@@ -174,7 +175,7 @@ fun SettingsScreen(
 /** FocusCard and SectionLabel, as SitoKit cell style. */
 @Composable
 private fun focusSettingsStyle() = SettingsDefaults.style(
-    shape = RoundedCornerShape(20.dp),
+    shape = RoundedCornerShape(12.dp),
     border = null,
     shadowElevation = 1.dp,
     headerStyle = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium, letterSpacing = 1.6.sp),
