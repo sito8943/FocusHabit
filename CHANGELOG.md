@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.0
+
+- `1ad63d0` feat(brand): thinner Focus Habit logo
+- `6cd85b2` docs: shared rules live in the sito-android skill
+- `e3e712f` style(theme): add FocusShapes (4/8/12/16/16 dp)
+- `c1974c3` style(ui): soft-cornered cards, week chips and fields (12/8 dp)
+- `111a9f4` style(ui): no pills in buttons, segmented rows, nav indicator, badge, bars
+- `56da880` feat(sync): report sync phase and fail partial passes via kit SyncReporter
+- `5abfdcb` fix(form): keep input and offer retry when saving a habit fails
+- `4288968` feat(ui): empty states with actions, loading skeleton, detail not-found, 2-line names
+
 ## 0.6.0
 
 - `fa6ceff` feat(sync): send baseUpdatedAt, server wins on conflict
