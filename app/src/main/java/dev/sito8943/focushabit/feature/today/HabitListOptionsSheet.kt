@@ -167,7 +167,7 @@ fun HabitListOptionsSheet(
     }
 }
 
-private val HabitSort.label: Int
+internal val HabitSort.label: Int
     get() = when (this) {
         HabitSort.Default -> R.string.list_sort_default
         HabitSort.Name -> R.string.list_sort_name
@@ -175,14 +175,14 @@ private val HabitSort.label: Int
         HabitSort.Frequency -> R.string.form_frequency
     }
 
-private val StatusFilter.label: Int
+internal val StatusFilter.label: Int
     get() = when (this) {
         StatusFilter.All -> R.string.list_status_all
         StatusFilter.Pending -> R.string.list_status_pending
         StatusFilter.Done -> R.string.list_status_done
     }
 
-private val FrequencyKind.label: Int
+internal val FrequencyKind.label: Int
     get() = when (this) {
         FrequencyKind.Daily -> R.string.freq_daily
         FrequencyKind.Weekdays -> R.string.freq_weekdays

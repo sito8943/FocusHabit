@@ -78,6 +78,11 @@ import dev.sito8943.focushabit.ui.patterns.Heatmap
 import dev.sito8943.focushabit.ui.patterns.SectionLabel
 import dev.sito8943.focushabit.ui.patterns.TitleText
 import dev.sito8943.focushabit.ui.theme.FocusColors
+import dev.sito8943.kit.ui.states.EmptyState
+import dev.sito8943.kit.ui.states.SkeletonList
+import dev.sito8943.kit.ui.states.SkeletonRow
+import dev.sito8943.kit.ui.states.rememberDelayedVisibility
+import dev.sito8943.focushabit.ui.patterns.label
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -94,6 +99,7 @@ fun TodayScreen(
     onSelectDay: (LocalDate) -> Unit,
     onBackToToday: () -> Unit,
     onOptions: (HabitListOptions) -> Unit,
+    onNewHabit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var showOptions by rememberSaveable { mutableStateOf(false) }
@@ -153,21 +159,11 @@ fun TodayScreen(
                     }
                 }
             }
+            if (state.loading) {
+                item(key = "skeleton") { TodaySkeleton() }
+            }
             if (visibleHabits.isEmpty() && !state.loading) {
-                item(key = "empty") {
-                    Text(
-                        text = stringResource(
-                            when {
-                                !state.hasHabits -> R.string.today_empty
-                                state.habits.isNotEmpty() -> R.string.today_no_match
-                                else -> R.string.today_nothing_due
-                            },
-                        ),
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                item(key = "empty") { TodayEmpty(state, onNewHabit, onOptions) }
             }
             if (state.grouped) {
                 groupByCategory(visibleHabits, state.categories).forEach { (category, group) ->
@@ -444,7 +440,7 @@ private fun HabitItem(
                     style = MaterialTheme.typography.titleMedium,
                     color = if (habit.done && !quit) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                     textDecoration = if (habit.done && !quit) TextDecoration.LineThrough else null,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -598,6 +594,63 @@ private fun CategoryHeader(category: Category?, rows: List<HabitRow>, modifier: 
             "${rows.count { it.done }}/${rows.size}",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** Row-shaped placeholders, same height as the real rows, shown only if loading drags on. */
+@Composable
+private fun TodaySkeleton() {
+    val visible = rememberDelayedVisibility(loading = true)
+    Box(Modifier.fillMaxWidth().height(72.dp * TodaySkeletonRows)) {
+        if (visible) {
+            SkeletonList(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                count = TodaySkeletonRows,
+                row = { SkeletonRow(Modifier.height(72.dp), leading = 40.dp) },
+            )
+        }
+    }
+}
+
+private const val TodaySkeletonRows = 4
+
+@Composable
+private fun TodayEmpty(state: TodayUiState, onNewHabit: () -> Unit, onOptions: (HabitListOptions) -> Unit) {
+    val modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+    when {
+        // First use: one button that fixes it.
+        !state.hasHabits -> EmptyState(
+            title = stringResource(R.string.today_empty_title),
+            modifier = modifier,
+            body = stringResource(R.string.today_empty_body),
+            actionLabel = stringResource(R.string.habit_new),
+            onAction = onNewHabit,
+        )
+        // Something is due but the filters hide it: say which ones, offer to clear them.
+        state.habits.isNotEmpty() -> {
+            val options = state.options
+            val names = buildList {
+                if (options.status != StatusFilter.All) add(stringResource(options.status.label))
+                options.frequencies.forEach { add(stringResource(it.label)) }
+                options.categories.forEach { id ->
+                    add(state.categories.firstOrNull { it.id == id }?.label() ?: stringResource(R.string.list_no_category))
+                }
+            }
+            EmptyState(
+                title = stringResource(R.string.today_no_match),
+                modifier = modifier,
+                body = stringResource(R.string.today_no_match_filters, names.joinToString(", ")),
+                actionLabel = stringResource(R.string.list_clear_filters),
+                onAction = { onOptions(options.withoutFilters()) },
+            )
+        }
+        // Nothing due: a done moment, not an error.
+        else -> EmptyState(
+            title = stringResource(R.string.today_all_clear),
+            modifier = modifier,
+            icon = { FaIcon(Fa.Check, null, Modifier.size(32.dp), tint = MaterialTheme.colorScheme.primary) },
+            body = stringResource(R.string.today_nothing_due),
         )
     }
 }

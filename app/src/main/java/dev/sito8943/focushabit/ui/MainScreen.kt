@@ -233,6 +233,7 @@ fun MainScreen(container: AppContainer) {
                         onSelectDay = today::select,
                         onBackToToday = today::backToToday,
                         onOptions = today::setOptions,
+                        onNewHabit = { openForm(NEW_HABIT) },
                     )
                 }
 
@@ -423,10 +424,6 @@ private fun HabitDetailRoute(container: AppContainer, habitId: Long, onClose: ()
     val detail = viewModel(key = "habit-$habitId") { container.createHabitDetailViewModel(habitId) }
     val state by detail.state.collectAsStateWithLifecycle()
     BackHandler(onBack = onClose)
-    // Deleted here or by a sync from another device.
-    LaunchedEffect(state.loading, state.habit) {
-        if (!state.loading && state.habit == null) onClose()
-    }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         HabitDetailScreen(
             state = state,

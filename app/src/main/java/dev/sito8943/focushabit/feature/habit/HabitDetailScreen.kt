@@ -26,6 +26,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.draw.clip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import dev.sito8943.kit.ui.states.EmptyState
+import dev.sito8943.kit.ui.states.SkeletonCard
+import dev.sito8943.kit.ui.states.SkeletonRow
+import dev.sito8943.kit.ui.states.rememberDelayedVisibility
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -67,7 +71,11 @@ fun HabitDetailScreen(
     onEdit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val habit = state.habit ?: return
+    val habit = state.habit
+    if (habit == null) {
+        DetailPlaceholder(loading = state.loading, onBack = onBack, modifier = modifier)
+        return
+    }
     val color = FocusColors.parse(habit.color)
     val quit = habit.kind == HabitKind.Quit
     var confirmDelete by remember { mutableStateOf(false) }
@@ -87,7 +95,7 @@ fun HabitDetailScreen(
                     habit.name,
                     fontSize = 30.sp,
                     color = MaterialTheme.colorScheme.tertiary,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 state.category?.let { CategoryLabel(it) }
@@ -347,4 +355,32 @@ private fun nextDueText(next: LocalDate, today: LocalDate, time: LocalTime?): St
         else -> next.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault()))
     }
     return time?.let { "$day · ${it.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))}" } ?: day
+}
+
+/** Loading skeleton (after a short delay) or "not found"; the back arrow always works. */
+@Composable
+private fun DetailPlaceholder(loading: Boolean, onBack: () -> Unit, modifier: Modifier = Modifier) {
+    val showSkeleton = rememberDelayedVisibility(loading)
+    Column(modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { FaIcon(Fa.Back, stringResource(R.string.common_back)) }
+        }
+        if (loading) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (showSkeleton) {
+                    SkeletonRow(leading = 40.dp)
+                    SkeletonCard(height = 120.dp)
+                    SkeletonCard(height = 160.dp)
+                }
+            }
+        } else {
+            EmptyState(
+                title = stringResource(R.string.habit_not_found_title),
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                body = stringResource(R.string.habit_not_found_body),
+                actionLabel = stringResource(R.string.common_back),
+                onAction = onBack,
+            )
+        }
+    }
 }

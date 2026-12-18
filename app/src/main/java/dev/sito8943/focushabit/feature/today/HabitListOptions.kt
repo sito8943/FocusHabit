@@ -44,6 +44,9 @@ data class HabitListOptions(
 
     val isDefault: Boolean get() = this == HabitListOptions()
 
+    /** Same options without filters: sort and grouping stay. */
+    fun withoutFilters() = copy(status = StatusFilter.All, frequencies = emptySet(), categories = emptySet())
+
     /** Filters then sorts [rows], which arrive in the default order (ties keep it). */
     fun apply(rows: List<HabitRow>): List<HabitRow> {
         val filtered = rows.filter { row ->
