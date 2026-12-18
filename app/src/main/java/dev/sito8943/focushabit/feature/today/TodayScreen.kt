@@ -254,6 +254,7 @@ private fun DayHeader(state: TodayUiState, onBackToToday: () -> Unit) {
         if (!state.isToday) {
             // A real button (tonal pill with icon), not loose text: it is the way back.
             FilledTonalButton(
+                shape = MaterialTheme.shapes.small,
                 onClick = onBackToToday,
                 colors = ButtonDefaults.filledTonalButtonColors(
                     containerColor = MaterialTheme.colorScheme.tertiaryContainer,
@@ -318,7 +319,7 @@ private fun WeekStrip(
             }
             Surface(
                 onClick = { onSelect(day) },
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(8.dp),
                 color = container,
                 contentColor = content,
                 border = when {
@@ -431,7 +432,7 @@ private fun HabitItem(
     Surface(
         onClick = onOpen,
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = 1.dp,
     ) {

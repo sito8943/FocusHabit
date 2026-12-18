@@ -27,7 +27,7 @@ fun HabitTile(
 ) {
     val tint = FocusColors.parse(color)
     Box(
-        modifier.size(size).background(tint.copy(alpha = 0.18f), RoundedCornerShape(size * 0.28f)),
+        modifier.size(size).background(tint.copy(alpha = 0.18f), MaterialTheme.shapes.medium),
         contentAlignment = Alignment.Center,
     ) {
         val glyph = FaIcons.find(icon)
