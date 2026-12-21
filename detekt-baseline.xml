@@ -1,0 +1,245 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:TodayScreen.kt$before != null &amp;&amp; before.first == state.date &amp;&amp; !before.second &amp;&amp; allDone &amp;&amp; state.isToday</ID>
+    <ID>CyclomaticComplexMethod:FakeHabitsServer.kt$FakeHabitsServer$override suspend fun delete(resource: SyncResource, ids: List&lt;Long&gt;)</ID>
+    <ID>CyclomaticComplexMethod:HabitDetailScreen.kt$@Composable fun HabitDetailScreen( state: HabitDetailUiState, onBack: () -&gt; Unit, onToggleToday: () -&gt; Unit, onDelete: () -&gt; Unit, onEdit: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>CyclomaticComplexMethod:SyncPush.kt$SyncPush$suspend fun pushHabits(base: PushResult = PushResult()): PushResult</ID>
+    <ID>CyclomaticComplexMethod:TodayScreen.kt$@Composable fun TodayScreen( state: TodayUiState, onToggle: (Long) -&gt; Unit, onOpen: (Long) -&gt; Unit, onSelectDay: (LocalDate) -&gt; Unit, onBackToToday: () -&gt; Unit, onOptions: (HabitListOptions) -&gt; Unit, onNewHabit: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>EmptyElseBlock:SyncPush.kt$SyncPush$if (firstLoad) waiting++</ID>
+    <ID>ForEachOnRange:CalendarScreen.kt$0 until 7</ID>
+    <ID>ForEachOnRange:CalendarScreen.kt$0L until 7L</ID>
+    <ID>LongMethod:CalendarScreen.kt$@Composable fun CalendarScreen( state: CalendarUiState, onPrevious: () -&gt; Unit, onNext: () -&gt; Unit, onSelect: (LocalDate) -&gt; Unit, modifier: Modifier = Modifier, weekStart: DayOfWeek = DayOfWeek.SUNDAY, )</ID>
+    <ID>LongMethod:CategoriesScreen.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun CategoriesScreen( state: CategoriesUiState, onSave: (Category) -&gt; Unit, onDelete: (Long) -&gt; Unit, onAddPrefab: (CategoryPrefab, Boolean) -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:Celebration.kt$@Composable fun Celebration( visible: Boolean, title: String, message: String, onFinished: () -&gt; Unit, )</ID>
+    <ID>LongMethod:FocusHabitDatabase.kt$FocusHabitDatabase.Companion.&lt;no name provided&gt;$override fun migrate(db: SupportSQLiteDatabase)</ID>
+    <ID>LongMethod:HabitDetailScreen.kt$@Composable fun HabitDetailScreen( state: HabitDetailUiState, onBack: () -&gt; Unit, onToggleToday: () -&gt; Unit, onDelete: () -&gt; Unit, onEdit: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:HabitFormScreen.kt$@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class) @Composable fun HabitFormScreen( state: HabitFormState, isEdit: Boolean, onChange: ((HabitFormState) -&gt; HabitFormState) -&gt; Unit, onSave: () -&gt; Unit, onClose: () -&gt; Unit, onManageCategories: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:HabitFormScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable private fun EndDateCard(end: LocalDate?, start: LocalDate, onEnd: (LocalDate?) -&gt; Unit)</ID>
+    <ID>LongMethod:HabitListOptionsSheet.kt$@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class) @Composable fun HabitListOptionsSheet( state: TodayUiState, onChange: (HabitListOptions) -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>LongMethod:MainScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun MainScreen(container: AppContainer)</ID>
+    <ID>LongMethod:MigrationTest.kt$MigrationTest$@Test fun `5 to 6 keeps the guest data as pending creates without the recovery code`()</ID>
+    <ID>LongMethod:SettingsScreen.kt$@Composable fun SettingsScreen( account: AccountUiState, password: PasswordFormState, onSignIn: () -&gt; Unit, onSignOut: () -&gt; Unit, onSyncNow: () -&gt; Unit, onCurrentPasswordChange: (String) -&gt; Unit, onNewPasswordChange: (String) -&gt; Unit, onRepeatPasswordChange: (String) -&gt; Unit, onChangePassword: () -&gt; Unit, language: AppLanguage, theme: ThemeMode, weekStart: WeekStart, onLanguage: (AppLanguage) -&gt; Unit, onTheme: (ThemeMode) -&gt; Unit, onWeekStart: (WeekStart) -&gt; Unit, onCategories: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:TodayScreen.kt$@Composable fun TodayScreen( state: TodayUiState, onToggle: (Long) -&gt; Unit, onOpen: (Long) -&gt; Unit, onSelectDay: (LocalDate) -&gt; Unit, onBackToToday: () -&gt; Unit, onOptions: (HabitListOptions) -&gt; Unit, onNewHabit: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:TodayScreen.kt$@Composable private fun WeekStrip( state: TodayUiState, onSelect: (LocalDate) -&gt; Unit, /** 0 = full size, 1 = compact (number only). */ collapse: Float, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:CalendarScreen.kt$( state: CalendarUiState, onPrevious: () -&gt; Unit, onNext: () -&gt; Unit, onSelect: (LocalDate) -&gt; Unit, modifier: Modifier = Modifier, weekStart: DayOfWeek = DayOfWeek.SUNDAY, )</ID>
+    <ID>LongParameterList:CategoriesScreen.kt$( state: CategoriesUiState, onSave: (Category) -&gt; Unit, onDelete: (Long) -&gt; Unit, onAddPrefab: (CategoryPrefab, Boolean) -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:CompactTextField.kt$( value: String, onValueChange: (String) -&gt; Unit, placeholder: String, onDone: () -&gt; Unit, modifier: Modifier = Modifier, imeAction: ImeAction = ImeAction.Done, )</ID>
+    <ID>LongParameterList:FakeHabitsServer.kt$FakeHabitsServer$( resource: SyncResource, rows: List&lt;T&gt;, since: String?, page: Int, size: Int, updatedAt: (T) -&gt; String?, )</ID>
+    <ID>LongParameterList:HabitDetailScreen.kt$( state: HabitDetailUiState, onBack: () -&gt; Unit, onToggleToday: () -&gt; Unit, onDelete: () -&gt; Unit, onEdit: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:HabitFormScreen.kt$( state: HabitFormState, isEdit: Boolean, onChange: ((HabitFormState) -&gt; HabitFormState) -&gt; Unit, onSave: () -&gt; Unit, onClose: () -&gt; Unit, onManageCategories: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:Heatmap.kt$( end: LocalDate, value: (LocalDate) -&gt; Float?, modifier: Modifier = Modifier, rows: Int = 4, cell: Dp = 14.dp, gap: Dp = 3.dp, color: Color = MaterialTheme.colorScheme.primary, empty: Color = MaterialTheme.colorScheme.outlineVariant, today: LocalDate? = null, todayColor: Color = MaterialTheme.colorScheme.secondary, )</ID>
+    <ID>LongParameterList:MainScreen.kt$( container: AppContainer, habitId: Long?, session: Int, onClose: () -&gt; Unit, onManageCategories: () -&gt; Unit, createdCategory: Long?, onCreatedCategoryApplied: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:Patterns.kt$( end: LocalDate, weeks: Int, value: (LocalDate) -&gt; Float, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary, empty: Color = MaterialTheme.colorScheme.outlineVariant, dot: Dp = 10.dp, gap: Dp = 4.dp, highlight: LocalDate? = null, highlightColor: Color = MaterialTheme.colorScheme.secondary, )</ID>
+    <ID>LongParameterList:SettingsScreen.kt$( account: AccountUiState, password: PasswordFormState, onSignIn: () -&gt; Unit, onSignOut: () -&gt; Unit, onSyncNow: () -&gt; Unit, onCurrentPasswordChange: (String) -&gt; Unit, onNewPasswordChange: (String) -&gt; Unit, onRepeatPasswordChange: (String) -&gt; Unit, onChangePassword: () -&gt; Unit, language: AppLanguage, theme: ThemeMode, weekStart: WeekStart, onLanguage: (AppLanguage) -&gt; Unit, onTheme: (ThemeMode) -&gt; Unit, onWeekStart: (WeekStart) -&gt; Unit, onCategories: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:SyncPush.kt$SyncPush$( load: suspend () -&gt; List&lt;T&gt;, batch: suspend (List&lt;T&gt;) -&gt; Map&lt;Long, String?&gt;, remoteIdOf: (T) -&gt; Long, onUpdated: suspend (T, String?) -&gt; Unit, onGone: suspend (T) -&gt; Unit, onConflict: suspend (List&lt;R&gt;) -&gt; Unit, )</ID>
+    <ID>LongParameterList:SyncPush.kt$SyncPush$( rows: List&lt;T&gt;, batch: suspend (List&lt;T&gt;) -&gt; Map&lt;Long, String?&gt;, remoteIdOf: (T) -&gt; Long, onUpdated: suspend (T, String?) -&gt; Unit, onGone: suspend (T) -&gt; Unit, onConflict: suspend (List&lt;R&gt;) -&gt; Unit, )</ID>
+    <ID>LongParameterList:TitleText.kt$( text: String, modifier: Modifier = Modifier, fontSize: TextUnit = 28.sp, color: Color = Color.Unspecified, maxLines: Int = Int.MAX_VALUE, overflow: TextOverflow = TextOverflow.Clip, textAlign: TextAlign? = null, )</ID>
+    <ID>LongParameterList:TodayScreen.kt$( state: TodayUiState, onToggle: (Long) -&gt; Unit, onOpen: (Long) -&gt; Unit, onSelectDay: (LocalDate) -&gt; Unit, onBackToToday: () -&gt; Unit, onOptions: (HabitListOptions) -&gt; Unit, onNewHabit: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>MagicNumber:CalendarScreen.kt$7</ID>
+    <ID>MagicNumber:CalendarScreen.kt$7L</ID>
+    <ID>MagicNumber:CalendarViewModel.kt$CalendarViewModel$5_000</ID>
+    <ID>MagicNumber:CategoriesScreen.kt$3</ID>
+    <ID>MagicNumber:CategoriesScreen.kt$4</ID>
+    <ID>MagicNumber:CategoriesViewModel.kt$CategoriesViewModel$5_000</ID>
+    <ID>MagicNumber:Celebration.kt$0.35f</ID>
+    <ID>MagicNumber:Celebration.kt$0.42f</ID>
+    <ID>MagicNumber:Celebration.kt$0.75f</ID>
+    <ID>MagicNumber:Celebration.kt$1_600</ID>
+    <ID>MagicNumber:Celebration.kt$4</ID>
+    <ID>MagicNumber:Celebration.kt$600</ID>
+    <ID>MagicNumber:Celebration.kt$70</ID>
+    <ID>MagicNumber:FaIcons.kt$FaIcons$16</ID>
+    <ID>MagicNumber:FocusHabitDatabase.kt$FocusHabitDatabase.Companion.&lt;no name provided&gt;$3</ID>
+    <ID>MagicNumber:FocusHabitDatabase.kt$FocusHabitDatabase.Companion.&lt;no name provided&gt;$4</ID>
+    <ID>MagicNumber:FocusHabitDatabase.kt$FocusHabitDatabase.Companion.&lt;no name provided&gt;$5</ID>
+    <ID>MagicNumber:FocusHabitDatabase.kt$FocusHabitDatabase.Companion.&lt;no name provided&gt;$6</ID>
+    <ID>MagicNumber:FocusHabitDatabase.kt$FocusHabitDatabase.Companion.&lt;no name provided&gt;$7</ID>
+    <ID>MagicNumber:FocusHabitDatabase.kt$FocusHabitDatabase.Companion.&lt;no name provided&gt;$8</ID>
+    <ID>MagicNumber:Habit.kt$Frequency.Companion$31</ID>
+    <ID>MagicNumber:Habit.kt$Frequency.Companion$7</ID>
+    <ID>MagicNumber:HabitDetailScreen.kt$110</ID>
+    <ID>MagicNumber:HabitDetailScreen.kt$8</ID>
+    <ID>MagicNumber:HabitDetailViewModel.kt$HabitDetailViewModel$5_000</ID>
+    <ID>MagicNumber:HabitFormScreen.kt$31</ID>
+    <ID>MagicNumber:HabitFormScreen.kt$365</ID>
+    <ID>MagicNumber:HabitFormScreen.kt$7</ID>
+    <ID>MagicNumber:HabitFormScreen.kt$9</ID>
+    <ID>MagicNumber:HabitFormViewModel.kt$HabitFormState$5</ID>
+    <ID>MagicNumber:HabitRepository.kt$10</ID>
+    <ID>MagicNumber:Heatmap.kt$0.34f</ID>
+    <ID>MagicNumber:Heatmap.kt$0.35f</ID>
+    <ID>MagicNumber:Heatmap.kt$0.55f</ID>
+    <ID>MagicNumber:Heatmap.kt$0.67f</ID>
+    <ID>MagicNumber:Heatmap.kt$0.78f</ID>
+    <ID>MagicNumber:Heatmap.kt$10</ID>
+    <ID>MagicNumber:Heatmap.kt$3</ID>
+    <ID>MagicNumber:Heatmap.kt$4</ID>
+    <ID>MagicNumber:Patterns.kt$7</ID>
+    <ID>MagicNumber:SettingsViewModel.kt$SettingsViewModel$5_000</ID>
+    <ID>MagicNumber:SyncPush.kt$SyncPush$10</ID>
+    <ID>MagicNumber:Theme.kt$0xFF00201A</ID>
+    <ID>MagicNumber:Theme.kt$0xFF00594A</ID>
+    <ID>MagicNumber:Theme.kt$0xFF1F1F1F</ID>
+    <ID>MagicNumber:Theme.kt$0xFF222222</ID>
+    <ID>MagicNumber:Theme.kt$0xFF223450</ID>
+    <ID>MagicNumber:Theme.kt$0xFF242424</ID>
+    <ID>MagicNumber:Theme.kt$0xFF2A1A00</ID>
+    <ID>MagicNumber:Theme.kt$0xFF2A2A2A</ID>
+    <ID>MagicNumber:Theme.kt$0xFF2E3440</ID>
+    <ID>MagicNumber:Theme.kt$0xFF3A3F49</ID>
+    <ID>MagicNumber:Theme.kt$0xFF3DBFA0</ID>
+    <ID>MagicNumber:Theme.kt$0xFF4A3412</ID>
+    <ID>MagicNumber:Theme.kt$0xFF4A5468</ID>
+    <ID>MagicNumber:Theme.kt$0xFF5A6273</ID>
+    <ID>MagicNumber:Theme.kt$0xFF5C1A1E</ID>
+    <ID>MagicNumber:Theme.kt$0xFF5C3B07</ID>
+    <ID>MagicNumber:Theme.kt$0xFF7A0F15</ID>
+    <ID>MagicNumber:Theme.kt$0xFF8FE3CC</ID>
+    <ID>MagicNumber:Theme.kt$0xFF9DB4D9</ID>
+    <ID>MagicNumber:Theme.kt$0xFFB4BCCB</ID>
+    <ID>MagicNumber:Theme.kt$0xFFD3DEF0</ID>
+    <ID>MagicNumber:Theme.kt$0xFFE5575E</ID>
+    <ID>MagicNumber:Theme.kt$0xFFEBB04A</ID>
+    <ID>MagicNumber:Theme.kt$0xFFEDEDED</ID>
+    <ID>MagicNumber:Theme.kt$0xFFF6D9A8</ID>
+    <ID>MagicNumber:Theme.kt$0xFFF7C9CB</ID>
+    <ID>MagicNumber:Theme.kt$0xFFFAFAFA</ID>
+    <ID>MagicNumber:Theme.kt$12</ID>
+    <ID>MagicNumber:Theme.kt$14</ID>
+    <ID>MagicNumber:Theme.kt$15</ID>
+    <ID>MagicNumber:Theme.kt$20</ID>
+    <ID>MagicNumber:Theme.kt$30</ID>
+    <ID>MagicNumber:Theme.kt$5</ID>
+    <ID>MagicNumber:Theme.kt$8</ID>
+    <ID>MagicNumber:Theme.kt$Brand$0xFF00997B</ID>
+    <ID>MagicNumber:Theme.kt$Brand$0xFF041E42</ID>
+    <ID>MagicNumber:Theme.kt$Brand$0xFF1B1B1B</ID>
+    <ID>MagicNumber:Theme.kt$Brand$0xFFCD212A</ID>
+    <ID>MagicNumber:Theme.kt$Brand$0xFFD7942E</ID>
+    <ID>MagicNumber:TodayScreen.kt$0.6f</ID>
+    <ID>MagicNumber:TodayScreen.kt$100</ID>
+    <ID>MagicNumber:TodayScreen.kt$11</ID>
+    <ID>MagicNumber:TodayScreen.kt$12</ID>
+    <ID>MagicNumber:TodayScreen.kt$180f</ID>
+    <ID>MagicNumber:TodayScreen.kt$19</ID>
+    <ID>MagicNumber:TodayScreen.kt$3</ID>
+    <ID>MagicNumber:TodayScreen.kt$5</ID>
+    <ID>MagicNumber:TodayViewModel.kt$TodayViewModel$5_000</ID>
+    <ID>MaxLineLength:CategoriesScreen.kt$CategoryRow(item, onEdit = { editing = item.category.copy(name = item.category.displayName(spanish)) }, onDelete = { deleting = item.category })</ID>
+    <ID>MaxLineLength:CategoriesScreen.kt$FaIcon(prefab.icon, null, Modifier.size(14.dp), tint = FocusColors.parse(prefab.color))</ID>
+    <ID>MaxLineLength:CategoriesScreen.kt$Text(category.label(), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
+    <ID>MaxLineLength:CategoriesScreen.kt$dismissButton = { TextButton(shape = MaterialTheme.shapes.small, onClick = { deleting = null }) { Text(stringResource(R.string.common_cancel)) } }</ID>
+    <ID>MaxLineLength:CategoriesScreen.kt$restore = { if (it.isEmpty()) null else Category(it[0] as Long, it[1] as String, it[2] as String, it[3] as String?, it[4] as String?) }</ID>
+    <ID>MaxLineLength:CategoriesViewModel.kt$CategoriesViewModel$save(Category(id = 0, name = prefab.name(spanish), color = prefab.color, icon = prefab.icon, prefabKey = prefab.key))</ID>
+    <ID>MaxLineLength:CategoriesViewModel.kt$CategoriesViewModel$val</ID>
+    <ID>MaxLineLength:Daos.kt$CategoryDao$@Query("SELECT * FROM categories WHERE remote_id IS NOT NULL AND deleted_at IS NOT NULL AND remote_deleted = 0 ORDER BY id")</ID>
+    <ID>MaxLineLength:Daos.kt$CategoryDao$@Query("SELECT * FROM categories WHERE remote_id IS NOT NULL AND deleted_at IS NULL AND remote_deleted = 1 ORDER BY id")</ID>
+    <ID>MaxLineLength:Daos.kt$CategoryDao$@Query("UPDATE categories SET remote_id = NULL, remote_deleted = 0, dirty = 1, client_id = :clientId WHERE id = :id")</ID>
+    <ID>MaxLineLength:Daos.kt$HabitDao$@Query("SELECT * FROM habits WHERE remote_id IS NOT NULL AND deleted_at IS NOT NULL AND remote_deleted = 0 ORDER BY id")</ID>
+    <ID>MaxLineLength:Daos.kt$HabitLogDao$@Query("SELECT * FROM habit_logs WHERE habit_id = :habitId AND log_date = :date AND remote_id IS NULL ORDER BY deleted_at IS NOT NULL, id LIMIT 1")</ID>
+    <ID>MaxLineLength:Daos.kt$HabitLogDao$@Query("UPDATE habit_logs SET remote_id = NULL, remote_deleted = 0, dirty = 1, client_id = :clientId WHERE id = :id")</ID>
+    <ID>MaxLineLength:FakeHabitsServer.kt$FakeHabitsServer$SyncResource.CATEGORIES</ID>
+    <ID>MaxLineLength:FakeHabitsServer.kt$FakeHabitsServer$SyncResource.CATEGORIES -&gt; categories[id]?.let { categories[id] = it.copy(deletedAt = null, updatedAt = at) }</ID>
+    <ID>MaxLineLength:FakeHabitsServer.kt$FakeHabitsServer$SyncResource.LOGS</ID>
+    <ID>MaxLineLength:FakeHabitsServer.kt$FakeHabitsServer$body.toRemote(current.id, current.createdAt!!, tick()).copy(clientId = current.clientId, deletedAt = current.deletedAt)</ID>
+    <ID>MaxLineLength:FakeHabitsServer.kt$FakeHabitsServer$categories.getValue(body.id!!).copy(name = body.name, color = body.color, icon = body.icon, prefabKey = body.prefabKey, updatedAt = tick())</ID>
+    <ID>MaxLineLength:FakeHabitsServer.kt$FakeHabitsServer$categories[it] = RemoteCategory(it, body.clientId, body.name, body.color, body.icon, body.prefabKey, at, at)</ID>
+    <ID>MaxLineLength:FakeHabitsServer.kt$FakeHabitsServer$val stale = bodies.filter { b -&gt; b.baseUpdatedAt != null &amp;&amp; categories.getValue(b.id!!).let { it.deletedAt != null || it.updatedAt != b.baseUpdatedAt } }</ID>
+    <ID>MaxLineLength:FakeHabitsServer.kt$FakeHabitsServer$val stale = bodies.filter { b -&gt; b.baseUpdatedAt != null &amp;&amp; habits.getValue(b.id!!).let { it.deletedAt != null || it.updatedAt != b.baseUpdatedAt } }</ID>
+    <ID>MaxLineLength:FocusHabitDatabase.kt$FocusHabitDatabase.Companion$"lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)), 2) || '-' || "</ID>
+    <ID>MaxLineLength:FocusHabitDatabase.kt$FocusHabitDatabase.Companion$"substr('89ab', abs(random()) % 4 + 1, 1) || substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6)))"</ID>
+    <ID>MaxLineLength:FocusHabitDatabase.kt$FocusHabitDatabase.Companion$.</ID>
+    <ID>MaxLineLength:FocusHabitDatabase.kt$FocusHabitDatabase.Companion$/** Suggestion key per category, so its name follows the language. Existing ones named like a suggestion get it. */</ID>
+    <ID>MaxLineLength:FocusHabitDatabase.kt$FocusHabitDatabase.Companion.&lt;no name provided&gt;$"(SELECT MIN(`id`) FROM `habit_logs` WHERE `deleted_at` IS NULL GROUP BY `habit_id`, `log_date`)"</ID>
+    <ID>MaxLineLength:FocusHabitDatabase.kt$FocusHabitDatabase.Companion.&lt;no name provided&gt;$"CREATE INDEX IF NOT EXISTS `index_habit_logs_habit_id_log_date` ON `habit_logs` (`habit_id`, `log_date`)"</ID>
+    <ID>MaxLineLength:FocusHabitDatabase.kt$FocusHabitDatabase.Companion.&lt;no name provided&gt;$"CREATE TABLE `categories_v6` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `remote_id` INTEGER, "</ID>
+    <ID>MaxLineLength:FocusHabitDatabase.kt$FocusHabitDatabase.Companion.&lt;no name provided&gt;$"CREATE TABLE `habit_logs` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `remote_id` INTEGER, "</ID>
+    <ID>MaxLineLength:FocusHabitDatabase.kt$FocusHabitDatabase.Companion.&lt;no name provided&gt;$"INSERT INTO `habits_v6` (`id`, `client_id`, `name`, `color`, `created_at`, `updated_at`, `dirty`, "</ID>
+    <ID>MaxLineLength:FocusHabitDatabase.kt$FocusHabitDatabase.Companion.&lt;no name provided&gt;$"SELECT `id`, $UUID_V4_SQL, `name`, `color`, `icon`, `prefab_key`, `created_at`, `created_at`, 1 "</ID>
+    <ID>MaxLineLength:FocusHabitDatabase.kt$FocusHabitDatabase.Companion.&lt;no name provided&gt;$"`icon`, `kind`, `frequency`, `frequency_value`, `goal`, `start_date`, `time`, `category_id`) "</ID>
+    <ID>MaxLineLength:FocusHabitDatabase.kt$FocusHabitDatabase.Companion.&lt;no name provided&gt;$"`local_version` INTEGER NOT NULL DEFAULT 0, `icon` TEXT, `kind` TEXT NOT NULL DEFAULT 'build', "</ID>
+    <ID>MaxLineLength:FocusHabitDatabase.kt$FocusHabitDatabase.Companion.&lt;no name provided&gt;$"`prefab_key` TEXT, `created_at` TEXT NOT NULL, `updated_at` TEXT NOT NULL, `deleted_at` TEXT, "</ID>
+    <ID>MaxLineLength:FocusHabitDatabase.kt$FocusHabitDatabase.Companion.&lt;no name provided&gt;$db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_categories_client_id` ON `categories` (`client_id`)")</ID>
+    <ID>MaxLineLength:FocusHabitDatabase.kt$FocusHabitDatabase.Companion.&lt;no name provided&gt;$db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_categories_remote_id` ON `categories` (`remote_id`)")</ID>
+    <ID>MaxLineLength:FocusHabitDatabase.kt$FocusHabitDatabase.Companion.&lt;no name provided&gt;$db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_habit_logs_client_id` ON `habit_logs` (`client_id`)")</ID>
+    <ID>MaxLineLength:FocusHabitDatabase.kt$FocusHabitDatabase.Companion.&lt;no name provided&gt;$db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_habit_logs_remote_id` ON `habit_logs` (`remote_id`)")</ID>
+    <ID>MaxLineLength:FocusHabitDatabase.kt$FocusHabitDatabase.Companion.&lt;no name provided&gt;$db.execSQL("UPDATE `habits` SET `category_id` = NULL WHERE `category_id` NOT IN (SELECT `id` FROM `categories`)")</ID>
+    <ID>MaxLineLength:HabitDetailScreen.kt$Row</ID>
+    <ID>MaxLineLength:HabitDetailScreen.kt$TextButton(shape = MaterialTheme.shapes.small, onClick = { confirmDelete = false }) { Text(stringResource(R.string.common_cancel)) }</ID>
+    <ID>MaxLineLength:HabitDetailViewModel.kt$HabitDetailViewModel$?:</ID>
+    <ID>MaxLineLength:HabitDetailViewModel.kt$HabitDetailViewModel$HabitDetailUiState(null, dates.today.value, emptySet(), Streak(0, 0, StreakUnit.Days), 0, emptyMap(), false, loading = true)</ID>
+    <ID>MaxLineLength:HabitDetailViewModel.kt$HabitDetailViewModel$generateSequence(schedule.start) { it.plusDays(1) }.takeWhile { it &lt;= today }.filter(schedule::isDone).toSet()</ID>
+    <ID>MaxLineLength:HabitFormScreen.kt$.</ID>
+    <ID>MaxLineLength:HabitFormScreen.kt$Text(stringResource(if (kind == HabitKind.Build) R.string.kind_build else R.string.kind_quit))</ID>
+    <ID>MaxLineLength:HabitFormScreen.kt$TextButton</ID>
+    <ID>MaxLineLength:HabitFormScreen.kt$TextButton(shape = MaterialTheme.shapes.small, onClick = onManage) { Text(stringResource(R.string.form_category_manage)) }</ID>
+    <ID>MaxLineLength:HabitFormScreen.kt$TextButton(shape = MaterialTheme.shapes.small, onClick = { picking = false }) { Text(stringResource(android.R.string.cancel)) }</ID>
+    <ID>MaxLineLength:HabitFormScreen.kt$color = if (on) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSurfaceVariant</ID>
+    <ID>MaxLineLength:HabitFormScreen.kt$initialSelectedDateMillis = (end ?: maxOf(start, LocalDate.now()).plusMonths(1)).toEpochDay() * MILLIS_PER_DAY</ID>
+    <ID>MaxLineLength:HabitFormScreen.kt$picker.selectedDateMillis?.let { onEnd(LocalDate.ofEpochDay(Math.floorDiv(it, MILLIS_PER_DAY))) }</ID>
+    <ID>MaxLineLength:HabitFormScreen.kt$shape = SegmentedButtonDefaults.itemShape(index, HabitKind.entries.size, MaterialTheme.shapes.small)</ID>
+    <ID>MaxLineLength:HabitFormScreen.kt$stringResource(if (state.kind == HabitKind.Build) R.string.kind_build_hint else R.string.kind_quit_hint)</ID>
+    <ID>MaxLineLength:HabitListOptionsSheet.kt$Text(stringResource(R.string.list_group_by_category), style = MaterialTheme.typography.bodyMedium)</ID>
+    <ID>MaxLineLength:HabitListOptionsSheet.kt$TextButton</ID>
+    <ID>MaxLineLength:HabitListOptionsSheet.kt$onChange(options.copy(categories = if (selected) options.categories - id else options.categories + id))</ID>
+    <ID>MaxLineLength:HabitListOptionsSheet.kt$onChange(options.copy(frequencies = if (selected) options.frequencies - kind else options.frequencies + kind))</ID>
+    <ID>MaxLineLength:HabitListOptionsSheet.kt$shape = SegmentedButtonDefaults.itemShape(index, StatusFilter.entries.size, MaterialTheme.shapes.small)</ID>
+    <ID>MaxLineLength:HabitListOptionsSheet.kt$tint = if (options.isDefault) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary</ID>
+    <ID>MaxLineLength:HabitListOptionsSheet.kt$val choices: List&lt;Category?&gt; = state.categories + if (state.hasUncategorized) listOf(null) else emptyList()</ID>
+    <ID>MaxLineLength:HabitListOptionsTest.kt$HabitListOptionsTest$assertEquals(2, HabitListOptions(status = StatusFilter.Done, frequencies = setOf(FrequencyKind.Daily)).activeFilters)</ID>
+    <ID>MaxLineLength:HabitListOptionsTest.kt$HabitListOptionsTest$assertEquals(listOf(1L, 3L), ids(HabitListOptions(frequencies = setOf(FrequencyKind.PerWeek, FrequencyKind.Weekdays))))</ID>
+    <ID>MaxLineLength:HabitListOptionsTest.kt$HabitListOptionsTest$assertEquals(listOf(null to listOf(1L, 2L, 3L)), groupByCategory(rows, emptyList()).map { it.first to it.second.map { r -&gt; r.id } })</ID>
+    <ID>MaxLineLength:HabitRepository.kt$HabitRepository$logs.insert(HabitLogEntity(habitId = habitId, logDate = day, updatedAt = at, localVersion = versions.next()))</ID>
+    <ID>MaxLineLength:HabitsAccountData.kt$HabitsAccountData$categories.deleteByIds(categories.getAll().filter { it.id !in keepCategories || it.deletedAt != null }.map { it.id })</ID>
+    <ID>MaxLineLength:Heatmap.kt$starts.month.getDisplayName(TextStyle.SHORT, locale).trimEnd('.').replaceFirstChar { it.titlecase(locale) }</ID>
+    <ID>MaxLineLength:MainScreen.kt$FaIcon(Fa.Settings, contentDescription = stringResource(R.string.settings_title), Modifier.size(22.dp))</ID>
+    <ID>MaxLineLength:MainScreen.kt$TitleText(stringResource(R.string.app_name), fontSize = 40.sp, color = MaterialTheme.colorScheme.tertiary)</ID>
+    <ID>MaxLineLength:MigrationTest.kt$MigrationTest$"'#3B82F6', '2026-10-01T09:00:00Z', $deletedAt, 'leaf', 'quit', 'daily', 1, NULL, '2026-10-01', NULL, $categoryId)"</ID>
+    <ID>MaxLineLength:MigrationTest.kt$MigrationTest$"INSERT INTO habit_logs (id, remote_id, habit_id, log_date, deleted_at) VALUES ($id, NULL, $habitId, '$day', $deletedAt)"</ID>
+    <ID>MaxLineLength:MigrationTest.kt$MigrationTest$db.query("SELECT id, remote_id, client_id, created_at, updated_at, dirty, category_id, kind FROM habits ORDER BY id")</ID>
+    <ID>MaxLineLength:Patterns.kt$fun</ID>
+    <ID>MaxLineLength:Schedule.kt$HabitSchedule$PeriodProgress(logs.count { it.dayOfWeek in f.days &amp;&amp; weekOf(it) == weekOf(day) }, f.times, StreakUnit.Weeks)</ID>
+    <ID>MaxLineLength:Schedule.kt$HabitSchedule$get() = frequency is Frequency.TimesPerWeek || frequency is Frequency.TimesPerMonth || frequency is Frequency.MinOfDays</ID>
+    <ID>MaxLineLength:ScheduleTest.kt$ScheduleTest$assertEquals(today, HabitSchedule(habit(Frequency.TimesPerWeek(1)), setOf(d(3)), DayOfWeek.SUNDAY).nextDue(today))</ID>
+    <ID>MaxLineLength:SettingsScreen.kt$SettingsNote(stringResource(R.string.settings_fonts_credit), style = MaterialTheme.typography.bodySmall)</ID>
+    <ID>MaxLineLength:SettingsScreen.kt$stringResource(if (it == WeekStart.Sunday) R.string.settings_sunday else R.string.settings_monday)</ID>
+    <ID>MaxLineLength:SyncApi.kt$/** The rows of a `409` body `{ message, conflicts }`; null for any other 409 (the logs one) or a body that is not JSON. */</ID>
+    <ID>MaxLineLength:SyncApi.kt$HabitsApi$val since = updatedSince?.let { "&amp;updatedSince=" + URLEncoder.encode(it, StandardCharsets.UTF_8.name()) }.orEmpty()</ID>
+    <ID>MaxLineLength:SyncApply.kt$habits().update(item.toEntity(local.clientId, localCategoryId).copy(id = local.id, localVersion = local.localVersion))</ID>
+    <ID>MaxLineLength:SyncApply.kt$internal suspend</ID>
+    <ID>MaxLineLength:SyncConflictTest.kt$SyncConflictTest$val body = """{"message":"Conflict","conflicts":[{"id":5,"name":"Web","updatedAt":"2026-11-28T10:15:30.123456Z","deletedAt":null,"extra":1}]}"""</ID>
+    <ID>MaxLineLength:SyncEngineTest.kt$SyncEngineTest$fun</ID>
+    <ID>MaxLineLength:SyncEngineTest.kt$SyncEngineTest$listOf(HabitBody(null, local.clientId, local.name, local.color, null, "build", "daily", 1, null, "2026-11-28", null, null, null))</ID>
+    <ID>MaxLineLength:SyncPreferences.kt$SyncPreferences$override fun cursor(userId: Long, resource: SyncResource): String?</ID>
+    <ID>MaxLineLength:SyncPush.kt$SyncPush$api.updateCategories(rows.map { it.toBody(it.remoteId, base = it.serverUpdatedAt) }).associate { it.id to it.updatedAt }</ID>
+    <ID>MaxLineLength:SyncPush.kt$SyncPush$api.updateHabits(rows.map { (row, ref) -&gt; row.toBody(row.remoteId, ref.remoteId, base = row.serverUpdatedAt) })</ID>
+    <ID>MaxLineLength:SyncPush.kt$SyncPush$creates.zip(ids).forEach { (pair, remoteId) -&gt; habits.markCreated(pair.first.id, remoteId, pair.first.localVersion) }</ID>
+    <ID>MaxLineLength:SyncPush.kt$SyncPush$items.forEach { item -&gt; categories.getByRemoteId(item.id)?.let { database.applyServerCategory(item, it) } }</ID>
+    <ID>MaxLineLength:TodayScreen.kt$CategoryHeader(category, group, Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp).animateItem())</ID>
+    <ID>MaxLineLength:TodayScreen.kt$add(state.categories.firstOrNull { it.id == id }?.label() ?: stringResource(R.string.list_no_category))</ID>
+    <ID>MaxLineLength:TodayScreen.kt$color = if (habit.done &amp;&amp; !quit) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface</ID>
+    <ID>MaxLineLength:TodayScreen.kt$completion &gt; 0f -&gt; MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer</ID>
+    <ID>MaxLineLength:TodayViewModel.kt$TodayViewModel$val known = state.categories.mapTo(HashSet&lt;Long?&gt;()) { it.id } + if (state.hasUncategorized) setOf(null) else emptySet()</ID>
+    <ID>NestedBlockDepth:SyncPush.kt$SyncPush$private suspend fun deleteWithFallback( resource: SyncResource, rows: List&lt;Pair&lt;Long, Long&gt;&gt;, onDeleted: suspend (List&lt;Long&gt;) -&gt; Unit, )</ID>
+    <ID>NestedBlockDepth:SyncPush.kt$SyncPush$suspend fun pushLogs(base: PushResult = PushResult()): PushResult</ID>
+    <ID>ReturnCount:HabitRepository.kt$HabitRepository$suspend fun saveCategory(category: Category): Long</ID>
+    <ID>ReturnCount:MainScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun MainScreen(container: AppContainer)</ID>
+    <ID>ReturnCount:Schedule.kt$HabitSchedule$fun isDue(day: LocalDate): Boolean</ID>
+    <ID>ReturnCount:Schedule.kt$HabitSchedule$fun isOpen(day: LocalDate): Boolean</ID>
+    <ID>ReturnCount:ServerTime.kt$ServerTime$fun max(a: String?, b: String?): String?</ID>
+    <ID>ReturnCount:SyncApi.kt$internal fun &lt;T : Any&gt; ApiException.conflictsOrNull(row: KSerializer&lt;T&gt;): List&lt;T&gt;?</ID>
+    <ID>ReturnCount:SyncPush.kt$SyncPush$private suspend fun &lt;T, R&gt; updateOnce( rows: List&lt;T&gt;, batch: suspend (List&lt;T&gt;) -&gt; Map&lt;Long, String?&gt;, remoteIdOf: (T) -&gt; Long, onUpdated: suspend (T, String?) -&gt; Unit, onGone: suspend (T) -&gt; Unit, onConflict: suspend (List&lt;R&gt;) -&gt; Unit, ): Int</ID>
+    <ID>TooGenericExceptionCaught:RunCatchingNonCancel.kt$error: Throwable</ID>
+    <ID>TooManyFunctions:Daos.kt$CategoryDao</ID>
+    <ID>TooManyFunctions:Daos.kt$HabitDao</ID>
+    <ID>TooManyFunctions:Daos.kt$HabitLogDao</ID>
+    <ID>TooManyFunctions:Schedule.kt$HabitSchedule</ID>
+    <ID>TooManyFunctions:SyncApi.kt$HabitsApi : HabitEndpoints</ID>
+    <ID>TooManyFunctions:SyncPush.kt$SyncPush</ID>
+    <ID>TooManyFunctions:TodayScreen.kt$dev.sito8943.focushabit.feature.today.TodayScreen.kt</ID>
+    <ID>TopLevelPropertyNaming:TodayScreen.kt$private const val TodaySkeletonRows = 4</ID>
+    <ID>UnusedParameter:CategoriesViewModel.kt$CategoriesUiState$spanish: Boolean</ID>
+  </CurrentIssues>
+</SmellBaseline>
