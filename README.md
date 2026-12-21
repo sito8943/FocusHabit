@@ -31,6 +31,10 @@ Native Kotlin/Compose habit tracker, the Android side of the web app
 
 ## Build
 
+Requires **JDK 17** (the code targets Java 17; Gradle itself runs on the JDK pinned in
+`gradle/gradle-daemon-jvm.properties`, which Gradle downloads when missing) and **SitoKit cloned next to
+this repo** (`../SitoKit`): clone it first, the app builds against it as a composite build.
+
 ```bash
 ./gradlew :app:testDebugUnitTest   # unit tests
 ./gradlew :app:assembleDebug        # debug, installs as com.sito8943.focushabit.debug
