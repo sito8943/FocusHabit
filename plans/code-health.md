@@ -2,7 +2,7 @@
 
 Date: 2026-12-21
 
-Status: **planned**
+Status: **in progress** (steps 1, 2, 4-7 done in 0.7.1; step 3 pending)
 
 Summary: Small, clean app (47 main Kotlin files): no TODO/FIXME at all, no empty catches, jscpd finds 4 clones (0.68%). The real risks are quiet fallbacks when stored data does not parse, copies of sync code that live in SitoNotas too, and no automated guard (no lint rules, no CI). Read was grep + targeted ranges; test code and Compose UI call sites were not reviewed.
 
@@ -30,10 +30,10 @@ Summary: Small, clean app (47 main Kotlin files): no TODO/FIXME at all, no empty
 
 ## Steps
 
-1. **Step 1 (S)**: log and surface unreadable habit rows/dates instead of coercing (`HabitRepository.kt:84,170-173`); add a test with a bad date. Files: `core/data/HabitRepository.kt`, a unit test.
-2. **Step 2 (S)**: replace plain `runCatching` in suspend paths with a cancel-safe helper (kit or local). Files: 6 call sites (`grep runCatching`).
+1. ~~**Step 1 (S)**: log and surface unreadable habit rows/dates instead of coercing (`HabitRepository.kt:84,170-173`); add a test with a bad date. Files: `core/data/HabitRepository.kt`, a unit test.~~ **Done.** Unreadable log rows are logged and dropped; bad `end_date`/`time` become `null`; bad `start_date` falls back to the created day, then to the `LocalDate.MIN` "unknown start" marker that `Schedule` and the form already handle. Every case logs table, column and row id. No UI counter yet (needs a model change).
+2. ~~**Step 2 (S)**: replace plain `runCatching` in suspend paths with a cancel-safe helper (kit or local). Files: 6 call sites (`grep runCatching`).~~ **Done.** No `runCatching` was in a suspend path (the 6 uses were date parsing and a theme colour), so no call site changed; `core/util/RunCatchingNonCancel.kt` is ready for the next one and is a SitoKit candidate.
 3. **Step 3 (M)**: move `ServerTime` to SitoKit `sync-core`; update FocusHabit and SitoNotas; build both plus Wallet (kit rule). Files: `core/sync/ServerTime.kt`, kit `sync-core`.
-4. **Step 4 (S)**: README: JDK 17, "clone `../SitoKit` first"; add `jvmToolchain(17)`. Files: `README.md`, `app/build.gradle.kts`.
-5. **Step 5 (S)**: add the search-before-write line to `CLAUDE.md`.
-6. **Step 6 (M)**: add detekt (`io.gitlab.arturbosch.detekt`, pinned in `libs.versions.toml`) with `config/detekt.yml` enabling `EmptyCatchBlock`, `SwallowedException`, `ForbiddenComment` (values `TODO:`, `FIXME:`, `HACK:`, `XXX:`; allow `TODO(#123)`); generate a baseline for existing hits. Files: `build.gradle.kts`, `app/build.gradle.kts`, `gradle/libs.versions.toml`, `config/detekt.yml`. Per the "plan means note only" rule this plan does not install it.
-7. **Step 7 (M)**: add `.github/workflows/ci.yml` (checkout, `actions/setup-java` Temurin 17, `gradle/actions/setup-gradle`, `./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lint`, then `npx jscpd@4 --min-lines 10 --threshold 3 app/src/main`). Files: `.github/workflows/ci.yml`.
+4. ~~**Step 4 (S)**: README: JDK 17, "clone `../SitoKit` first"; add `jvmToolchain(17)`. Files: `README.md`, `app/build.gradle.kts`.~~ **Done.** README names JDK 17 and `../SitoKit`; `jvmToolchain` not added because Gradle's JVM is pinned to 21 in `gradle/gradle-daemon-jvm.properties`.
+5. ~~**Step 5 (S)**: add the search-before-write line to `CLAUDE.md`.~~ **Done.** 
+6. ~~**Step 6 (M)**: add detekt (`io.gitlab.arturbosch.detekt`, pinned in `libs.versions.toml`) with `config/detekt.yml` enabling `EmptyCatchBlock`, `SwallowedException`, `ForbiddenComment` (values `TODO:`, `FIXME:`, `HACK:`, `XXX:`; allow `TODO(#123)`); generate a baseline for existing hits. Files: `build.gradle.kts`, `app/build.gradle.kts`, `gradle/libs.versions.toml`, `config/detekt.yml`. Per the "plan means note only" rule this plan does not install it.~~ **Done.** detekt 1.23.8 (works with Kotlin 2.3.21); baseline of 239 hits.
+7. ~~**Step 7 (M)**: add `.github/workflows/ci.yml` (checkout, `actions/setup-java` Temurin 17, `gradle/actions/setup-gradle`, `./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lint`, then `npx jscpd@4 --min-lines 10 --threshold 3 app/src/main`). Files: `.github/workflows/ci.yml`.~~ **Done.** CI needs the `SITOKIT_TOKEN` secret (without it the job warns and skips); Java 21 because of the daemon pin.

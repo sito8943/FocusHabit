@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.1
+
+- `24c97a9` fix(data): log unreadable stored dates and times instead of coercing silently
+- `7caf6a8` feat(util): add cancel-safe runCatchingNonCancel helper
+- `c7fdc42` docs(readme): name JDK 17 and the ../SitoKit prerequisite
+- `01e0dde` docs(claude): search SitoKit and core/util before writing a helper
+- `054b2fb` build(detekt): add detekt 1.23.8 with config and baseline
+- `7a814d2` ci: add checks workflow building against SitoKit
+- `cddd430` build(lint): baseline the 9 existing lint errors so CI can run lint
+- `aacc89f` docs(plans): mark code-health steps 1, 2, 4-7 done
+- `847615e` docs(plans): add UI states plan and archive finished plan
+
 ## 0.7.0
 
 - `1ad63d0` feat(brand): thinner Focus Habit logo

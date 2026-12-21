@@ -81,7 +81,7 @@ class HabitRepository(
     fun observeLogs(): Flow<List<HabitLog>> =
         logs.observeActive().map { rows ->
             rows.mapNotNull { row ->
-                runCatching { LocalDate.parse(row.logDate) }.getOrNull()?.let { HabitLog(row.habitId, it) }
+                parseStoredDate(row.logDate, "habit_logs", "log_date", row.id)?.let { HabitLog(row.habitId, it) }
             }
         }
 
@@ -159,7 +159,7 @@ class HabitRepository(
     }
 }
 
-private fun HabitEntity.toModel() = Habit(
+internal fun HabitEntity.toModel() = Habit(
     id = id,
     name = name,
     color = color,
@@ -167,10 +167,12 @@ private fun HabitEntity.toModel() = Habit(
     kind = HabitKind.from(kind),
     frequency = Frequency.from(frequency, frequencyValue),
     goal = goal,
-    startDate = runCatching { LocalDate.parse(startDate) }
-        .getOrElse { runCatching { LocalDate.parse(createdAt.take(10)) }.getOrDefault(LocalDate.MIN) },
-    endDate = endDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
-    time = time?.let { runCatching { LocalTime.parse(it) }.getOrNull() },
+    // MIN = "start unknown": Schedule and the form already read it that way.
+    startDate = parseStoredDate(startDate, "habits", "start_date", id)
+        ?: parseStoredDate(createdAt.take(10), "habits", "created_at", id)
+        ?: LocalDate.MIN,
+    endDate = endDate?.let { parseStoredDate(it, "habits", "end_date", id) },
+    time = time?.let { parseStoredTime(it, "habits", "time", id) },
     categoryId = categoryId,
 )
 

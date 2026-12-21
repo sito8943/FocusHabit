@@ -13,6 +13,7 @@ junit = "4.13.2"
 # under Robolectric in `test/` so `./gradlew :app:testDebugUnitTest` needs no emulator.
 robolectric = "4.16.1"
 androidxTest = "1.7.0"
+detekt = "1.23.8"
 # ../SitoKit, included as a composite build (settings.gradle.kts). Informative: substitution ignores it.
 sitokit = "0.1.0"
 
@@ -44,3 +45,4 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }

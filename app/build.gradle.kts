@@ -43,8 +43,8 @@ android {
         applicationId = "com.sito8943.focushabit"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.7.0"
+        versionCode = 10
+        versionName = "0.7.1"
     }
 
     signingConfigs {
@@ -81,6 +81,11 @@ android {
     buildFeatures {
         buildConfig = true
         compose = true
+    }
+
+    // Existing findings (NonObservableLocale, MissingTranslation) live in the baseline; new ones fail the build.
+    lint {
+        baseline = file("lint-baseline.xml")
     }
 
     compileOptions {
