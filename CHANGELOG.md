@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.2
+
+- `daf9f8a` refactor(util): use kit runCatchingNonCancel (kit catches `Exception`, not `Throwable`: Errors such as OOM now propagate)
+- `c9e2200` refactor(sync): use kit ServerTime
+- `0bfa88b` refactor(sync): import kit ServerTime in SyncPull
+- `a54a3ea` docs(plans): mark ServerTime-into-SitoKit step done
+
 ## 0.7.1
 
 - `24c97a9` fix(data): log unreadable stored dates and times instead of coercing silently
