@@ -60,8 +60,8 @@ jobs:
         working-directory: FocusHabit
         run: ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lint detekt
 
-      - name: Duplicate code (jscpd, non-blocking)
+      # Fails when duplication rises above the threshold in .jscpd.json
+      - name: Duplicate code (jscpd)
         if: steps.secrets.outputs.enabled == 'true'
-        continue-on-error: true
         working-directory: FocusHabit
-        run: npx --yes jscpd app/src/main --min-lines 10 --reporters consoleFull
+        run: npx --yes jscpd@4.3.0
